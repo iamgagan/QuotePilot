@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 1 of 9 (Foundation)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-02-24 -- Completed Phase 1 Plan 01 (Next.js scaffold + Tailwind v4 + shadcn/ui)
+Last activity: 2026-02-24 -- Completed Phase 1 Plan 02 (TypeScript interfaces + MongoDB singleton)
 
-Progress: [█░░░░░░░░░] 3%
+Progress: [█░░░░░░░░░] 6%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 4 min
-- Total execution time: 0.07 hours
+- Total plans completed: 2
+- Average duration: 3 min
+- Total execution time: 0.1 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-foundation | 1/3 | 4 min | 4 min |
+| 01-foundation | 2/3 | 6 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min
-- Trend: Baseline established
+- Last 5 plans: 4 min, 2 min
+- Trend: Fast execution on foundational type/config work
 
 *Updated after each plan completion*
 
@@ -50,6 +50,9 @@ Recent decisions affecting current work:
 - [01-01]: Zod v3 installed (not v4) -- react-hook-form resolver not migrated to v4 yet
 - [01-01]: create-next-app@latest now produces Tailwind v4 CSS-first by default (Feb 2026) -- no manual upgrade step needed
 - [01-01]: shadcn/ui --defaults selected New York style + neutral base color (functionally equivalent to zinc)
+- [01-02]: NormalizedQuote financial fields typed as number | null -- prevents Phase 7 normalizer returning 0 for missing data which would corrupt rankings
+- [01-02]: MongoDB singleton throws at import time if MONGODB_URI unset -- fail-fast over silent 500 on first DB request
+- [01-02]: getCollection helper uses MONGODB_DB env var with quotepilot fallback -- avoids hardcoding database name
 
 ### Pending Todos
 
@@ -64,5 +67,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 1 Plan 01 -- Next.js 16 scaffold, Tailwind v4 CSS-first, shadcn/ui base components. Ready for Phase 1 Plan 02 (TypeScript interfaces + MongoDB singleton).
+Stopped at: Completed Phase 1 Plan 02 -- TypeScript interfaces (all 5 domain types, nullable numerics), MongoDB singleton with HMR guard. Ready for Phase 1 Plan 03 (environment configuration + .env.local + landing page shell).
 Resume file: None
