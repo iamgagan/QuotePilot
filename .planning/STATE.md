@@ -9,19 +9,19 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 ## Current Position
 
-Phase: 3 of 9 (First Carrier, First Quote) -- READY TO START
-Plan: 0 of N in Phase 3 -- Phase 2 complete (all 4 plans done)
-Status: Phase 2 COMPLETE -- TinyFish client + SSE parser + mock fixtures (01), credit tracking TDD (02), carrier registry + Hartford goal template + normalizers (03), env integration + Hartford approval (04). Phase 3 next.
-Last activity: 2026-02-24 -- Completed Phase 2 Plan 04 (env integration, Hartford goal template approved, Phase 2 complete)
+Phase: 3 of 9 (First Carrier, First Quote) -- IN PROGRESS
+Plan: 1 of N in Phase 3 -- Plan 01 complete (wizard shell, schema, constants)
+Status: Phase 3 Plan 01 COMPLETE -- Zod schema + constants (01), step components + WizardShell + /quote/new route (01). Plans 02/03 next (step implementations).
+Last activity: 2026-02-24 -- Completed Phase 3 Plan 01 (wizard framework, Zod schema, 4 constants files, WizardShell + WizardStepper + /quote/new)
 
-Progress: [███░░░░░░░] 21%
+Progress: [███░░░░░░░] 24%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
+- Total plans completed: 6
 - Average duration: 4 min
-- Total execution time: 0.32 hours
+- Total execution time: 0.40 hours
 
 **By Phase:**
 
@@ -29,9 +29,10 @@ Progress: [███░░░░░░░] 21%
 |-------|-------|-------|----------|
 | 01-foundation | 3/3 | ~8 min | ~3 min |
 | 02-tinyfish-integration | 4/4 | ~20 min | ~5 min |
+| 03-intake-wizard | 1/N | ~5 min | ~5 min |
 
 **Recent Trend:**
-- Last 5 plans: 2 min, 8 min, 3 min, 6 min, 3 min
+- Last 5 plans: 8 min, 3 min, 6 min, 3 min, 5 min
 - Trend: TDD plans take ~2-3x longer due to red-green cycle; non-TDD plans 2-6 min
 
 *Updated after each plan completion*
@@ -66,6 +67,9 @@ Recent decisions affecting current work:
 - [02-03]: extractNumber() strips currency symbols/commas before parseFloat -- handles TinyFish returning '$1,000' strings as well as bare numbers
 - [02-04]: Playground validation deferred to Phase 4 -- TinyFish agent timeout is a performance issue not a goal template defect; mock mode covers development through Phase 5
 - [02-04]: Hartford goal template structure approved as-is -- step-by-step GL navigation, JSON schema with required premium fields, safety instruction present
+- [03-01]: @hookform/resolvers/zod import path (not /zod/v4) -- targets Zod v3 explicitly; avoids version detection ambiguity in resolvers v5
+- [03-01]: Static CARRIER_META constant for Phase 3 carrier picker -- avoids DB roundtrip; Phase 4+ switches to GET /api/carriers when API routes are live
+- [03-01]: Placeholder step components accept control+errors props -- WizardShell compiles now, Plans 02/03 replace bodies without changing the interface
 
 ### Pending Todos
 
@@ -83,5 +87,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 2 Plan 04 -- .env.example updated with TINYFISH_CREDIT_BUDGET + TINYFISH_MOCK_FAIL + TINYFISH_BASE_URL, npm run build passes with all Phase 2 modules, Hartford goal template reviewed and approved (Playground validation deferred to Phase 4). Phase 2 COMPLETE. Next: Phase 3 (First Carrier, First Quote -- Hartford end-to-end).
+Stopped at: Completed Phase 3 Plan 01 -- Zod schema (businessProfileSchema + STEP_FIELDS), 4 constants files (industries/mario-prefill/carrier-meta), WizardShell + WizardStepper + /quote/new route, placeholder step components. react-hook-form + @hookform/resolvers + zipcodes-us installed; shadcn form/input/select/label/popover/command/checkbox added. Build passes. Next: Phase 3 Plan 02 (Step1Basics + Step2Details implementations).
 Resume file: None

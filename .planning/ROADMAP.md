@@ -56,7 +56,7 @@ Plans:
 - [x] 02-01-PLAN.md — TinyFish client wrapper with run()/runSSE(), SSE stream parser, mock mode with fixtures and delay
 - [x] 02-02-PLAN.md — Credit tracking TDD: logCredit, getCreditSummary, checkPreflightBudget with unit tests
 - [x] 02-03-PLAN.md — Carrier registry with auto-seed, Hartford goal template, Hartford normalizer, and stubs for 7 carriers
-- [ ] 02-04-PLAN.md — Integration verification, env file updates, and Hartford Playground validation checkpoint
+- [x] 02-04-PLAN.md — Integration verification, env file updates, and Hartford Playground validation checkpoint
 
 ### Phase 3: Intake Wizard
 **Goal**: Users can enter their business information through a guided 4-step wizard that validates input and lets them select carriers
@@ -71,7 +71,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Install deps, Zod schema, constants, WizardShell + Stepper + page route with slide transitions
+- [x] 03-01-PLAN.md — Install deps, Zod schema, constants, WizardShell + Stepper + page route with slide transitions
 - [ ] 03-02-PLAN.md — Steps 1-2: business basics (name, industry combobox, ZIP auto-fill, entity type) and business details (revenue formatting, employees, years, claims)
 - [ ] 03-03-PLAN.md — Steps 3-4: coverage type toggle cards, carrier picker grid with difficulty badges + Select All/Deselect All, demo prefill, end-to-end verification checkpoint
 
