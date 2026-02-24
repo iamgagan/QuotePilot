@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** A small business owner enters their info once and watches real insurance quotes stream in from multiple carriers simultaneously, culminating in a side-by-side comparison they can actually understand.
-**Current focus:** Phase 3: First Carrier, First Quote (Hartford end-to-end)
+**Current focus:** Phase 4: Single Carrier Pipeline (Hartford end-to-end with SSE streaming)
 
 ## Current Position
 
-Phase: 3 of 9 (First Carrier, First Quote) -- IN PROGRESS
-Plan: 3 of N in Phase 3 -- Plan 03 complete (Step3Coverage + Step4Carriers + end-to-end wizard verification)
-Status: Phase 3 Plan 03 COMPLETE -- All 4 wizard steps functional. Step3 (coverage toggle cards), Step4 (carrier picker with difficulty badges). Complete intake wizard verified end-to-end. Phase 3 Plan 04 next (API routes + MongoDB quote sessions).
-Last activity: 2026-02-24 -- Completed Phase 3 Plan 03 (Step3Coverage, Step4Carriers, full wizard flow human-verified)
+Phase: 4 of 9 (Single Carrier Pipeline) -- IN PROGRESS
+Plan: 2 of N in Phase 4 -- Plan 02 complete (SSE stream route + useQuoteStream hook)
+Status: Phase 4 Plan 02 COMPLETE -- SSE streaming infrastructure built. /api/quote/[id]/stream route with Node.js runtime, MongoDB polling loop, typed named events. useQuoteStream hook with EventSource subscription, typed state, page-refresh hydration. Phase 4 Plan 03 next (results page).
+Last activity: 2026-02-24 -- Completed Phase 4 Plan 02 (SSE route + useQuoteStream hook)
 
-Progress: [█████░░░░░] 30%
+Progress: [█████░░░░░] 33%
 
 ## Performance Metrics
 
@@ -30,9 +30,10 @@ Progress: [█████░░░░░] 30%
 | 01-foundation | 3/3 | ~8 min | ~3 min |
 | 02-tinyfish-integration | 4/4 | ~20 min | ~5 min |
 | 03-intake-wizard | 3/N | ~13 min | ~4 min |
+| 04-single-carrier-pipeline | 2/N | ~14 min | ~7 min |
 
 **Recent Trend:**
-- Last 5 plans: 3 min, 6 min, 3 min, 5 min, 5 min
+- Last 5 plans: 6 min, 3 min, 5 min, 7 min, 7 min
 - Trend: TDD plans take ~2-3x longer due to red-green cycle; non-TDD plans 2-6 min
 
 *Updated after each plan completion*
@@ -76,6 +77,11 @@ Recent decisions affecting current work:
 - [03-03]: Toggle card UX for coverage types and carrier selection -- more visual than checkboxes/radio, fits clean wizard aesthetic per CONTEXT.md
 - [03-03]: Select All / Deselect All as cursor-pointer text links (not shadcn Button) -- less dominant visually, consistent with CONTEXT.md carrier picker spec
 - [03-03]: Carrier logo placeholders as colored divs with initial letter -- no external image dependencies; Phase 7+ can swap in real logos
+- [04-02]: Named SSE events (status/quote/error/complete) over unnamed data: events -- allows typed client-side dispatch without discriminant field
+- [04-02]: lastKnownStatuses diff in polling loop -- only push events on status changes, prevents event floods on every 1.5s poll
+- [04-02]: EventSource error guard (me.data check) -- connection-level errors fire same event with no data; must guard before JSON.parse
+- [04-02]: QuoteRunClientData local type in useQuoteStream -- QuoteRun has ObjectId/Date fields unsafe for Server→Client JSON serialization; explicit serialized type avoids type errors
+- [04-02]: isComplete in useEffect deps -- skips SSE subscription entirely for already-completed runs on page refresh
 
 ### Pending Todos
 
@@ -93,5 +99,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 3 Plan 03 -- Step3Coverage (5 coverage toggle cards with plain-language labels + at-least-one validation), Step4Carriers (8 carrier cards with difficulty badges + Select All/Deselect All). Full 4-step wizard flow human-verified end-to-end (all 14 checks approved). All 9 INTAKE requirements satisfied. Next: Phase 3 Plan 04 (API routes + MongoDB quote sessions).
+Stopped at: Completed Phase 4 Plan 02 -- SSE stream route (Node.js runtime, MongoDB polling every 1.5s, keepalive, typed named events: status/quote/error/complete) and useQuoteStream React hook (EventSource, all 4 event types, initialRun hydration, cleanup on unmount). Both files pass TypeScript and npm run build. STRM-01, STRM-02, STRM-03 satisfied. Next: Phase 4 Plan 03 (results page consuming useQuoteStream).
 Resume file: None

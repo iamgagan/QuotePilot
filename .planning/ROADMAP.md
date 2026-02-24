@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation** - Next.js 16 project scaffolding, TypeScript interfaces, MongoDB singleton, environment configuration
 - [x] **Phase 2: TinyFish Integration and Safety Rails** - TinyFish client wrapper, mock mode, credit tracking, credit pre-flight gate, Hartford goal template (completed 2026-02-24)
 - [x] **Phase 3: Intake Wizard** - 4-step business info form with validation, carrier selection, demo prefill, ZIP-to-state (completed 2026-02-24)
-- [ ] **Phase 4: Single Carrier Pipeline** - POST /api/quote with waitUntil, GET endpoint, SSE stream route, Hartford end-to-end working
+- [ ] **Phase 4: Single Carrier Pipeline** - POST /api/quote with waitUntil, GET endpoint, SSE stream route, Hartford end-to-end working (2/3 plans complete)
 - [ ] **Phase 5: Real-Time Dashboard** - AgentStatusGrid, StreamingTimeline, useQuoteStream hook, live status updates
 - [ ] **Phase 6: Parallel Execution and P0 Carriers** - Promise.all fan-out, Hiscox + biBerk templates, retry with backoff, per-carrier timeout
 
@@ -93,8 +93,8 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 04-01-PLAN.md — POST /api/quote with after() background dispatch, GET /api/quote/[id], WizardShell submission wiring
-- [ ] 04-02-PLAN.md — SSE stream route (Node.js runtime, MongoDB polling, keepalive, X-Accel-Buffering) + useQuoteStream hook
+- [x] 04-01-PLAN.md — POST /api/quote with after() background dispatch, GET /api/quote/[id], WizardShell submission wiring
+- [x] 04-02-PLAN.md — SSE stream route (Node.js runtime, MongoDB polling, keepalive, X-Accel-Buffering) + useQuoteStream hook
 - [ ] 04-03-PLAN.md — Results page /quote/[id] with CarrierStatusCard, QuoteResultCard, business summary, and end-to-end verification
 
 ### Phase 5: Real-Time Dashboard
