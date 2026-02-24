@@ -50,7 +50,8 @@ export default clientPromise;
  *   const quoteRuns = await getCollection<QuoteRun>("quoteRuns");
  *   const result = await quoteRuns.findOne({ _id: id });
  */
-export async function getCollection<T extends Record<string, unknown>>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function getCollection<T extends Record<string, any>>(
   name: string
 ) {
   const client = await clientPromise;
