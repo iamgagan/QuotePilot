@@ -9,10 +9,10 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 ## Current Position
 
-Phase: 4 of 9 (Single Carrier Pipeline) -- IN PROGRESS
-Plan: 2 of N in Phase 4 -- Plans 01 + 02 complete (API routes + SSE streaming)
-Status: Phase 4 Plans 01 + 02 COMPLETE -- POST /api/quote (after() background dispatch), GET /api/quote/[id], WizardShell submission wiring, SSE stream route, useQuoteStream hook all done. Phase 4 Plan 03 next (results page).
-Last activity: 2026-02-24 -- Completed Phase 4 Plan 01 (POST /api/quote + GET /api/quote/[id] + WizardShell submission)
+Phase: 4 of 9 (Single Carrier Pipeline) -- IN PROGRESS (at checkpoint)
+Plan: 3 of N in Phase 4 -- Plans 01 + 02 + 03 tasks 1+2 complete; Task 3 = human-verify checkpoint
+Status: Phase 4 Plan 03 TASKS 1+2 COMPLETE, AT CHECKPOINT -- CarrierStatusCard, QuoteResultCard, QuoteResultsView, /quote/[id] server page all created. Awaiting user end-to-end verification in browser.
+Last activity: 2026-02-24 -- Completed Phase 4 Plan 03 Tasks 1+2 (results page components + server page)
 
 Progress: [█████░░░░░] 33%
 
@@ -30,7 +30,7 @@ Progress: [█████░░░░░] 33%
 | 01-foundation | 3/3 | ~8 min | ~3 min |
 | 02-tinyfish-integration | 4/4 | ~20 min | ~5 min |
 | 03-intake-wizard | 3/N | ~13 min | ~4 min |
-| 04-single-carrier-pipeline | 2/N | ~17 min | ~8 min |
+| 04-single-carrier-pipeline | 2.5/N | ~20 min | ~7 min |
 
 **Recent Trend:**
 - Last 5 plans: 6 min, 3 min, 5 min, 7 min, 7 min
@@ -86,6 +86,11 @@ Recent decisions affecting current work:
 - [04-01]: Phase 4 filters selectedCarriers to only 'hartford' in POST route -- other carriers dropped until Phase 5/6 wires their agents
 - [04-01]: 1s sleep inserted before extracting transition in after() -- gives UI time to observe extracting state in mock mode without it being skipped
 - [04-01]: CARRIER_NAMES inline lookup in route.ts -- avoids premature registry abstraction; Phase 6 switches to registry lookup
+- [04-03]: JSON.parse(JSON.stringify(run)) for MongoDB→Client serialization -- converts ObjectId/Date safely; avoids manual field mapping
+- [04-03]: SerializedQuoteRun exported from QuoteResultsView -- server page imports same type for Server→Client boundary contract
+- [04-03]: Children slot pattern for QuoteResultCard in CarrierStatusCard -- decouples status display from quote display; Phase 5+ can pass different result cards
+- [04-03]: force-dynamic on /quote/[id] -- quote run state changes after initial render; caching would show stale data
+- [04-03]: Live status carrierStatuses[id] ?? initialRun.status -- SSE takes precedence; falls back to server-fetched on page refresh of completed run
 
 ### Pending Todos
 
@@ -103,5 +108,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 4 Plan 01 (executed after Plan 02) -- POST /api/quote with after() background Hartford dispatch (maxDuration=300, queued->running->extracting->completed transitions, normalizeHartford, logCredit), GET /api/quote/[id] with async params, WizardShell submission wired to fetch+redirect with Loader2 spinner. TypeScript: zero errors. npm run build: clean. Plans 01+02 now complete. Next: Phase 4 Plan 03 (results page).
+Stopped at: Phase 4 Plan 03 Tasks 1+2 complete (CarrierStatusCard, QuoteResultCard, QuoteResultsView, /quote/[id] server page). At human-verify checkpoint (Task 3). TypeScript: zero errors. npm run build: clean (7 routes). User must verify end-to-end pipeline in browser with TINYFISH_MOCK_MODE=true.
 Resume file: None
