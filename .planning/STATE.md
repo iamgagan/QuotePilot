@@ -9,29 +9,30 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 ## Current Position
 
-Phase: 1 of 9 (Foundation) -- COMPLETE
-Plan: 3 of 3 in Phase 1 -- all complete
-Status: Phase 1 complete, ready for Phase 2
-Last activity: 2026-02-24 -- Completed Phase 1 Plan 03 (env configuration + landing page shell)
+Phase: 2 of 9 (TinyFish Integration and Safety Rails) -- IN PROGRESS
+Plan: 2 of 4 in Phase 2 -- plan 02 complete
+Status: Phase 2 in progress -- credit tracking TDD complete, awaiting client wrapper (plan 01) and carrier registry (plan 03)
+Last activity: 2026-02-24 -- Completed Phase 2 Plan 02 (credit tracking TDD: logCredit, getCreditSummary, checkPreflightBudget)
 
-Progress: [█░░░░░░░░░] 9%
+Progress: [█░░░░░░░░░] 12%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 3 min
-- Total execution time: 0.13 hours
+- Total plans completed: 4
+- Average duration: 4 min
+- Total execution time: 0.27 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 3/3 | ~8 min | ~3 min |
+| 02-tinyfish-integration | 1/4 | ~8 min | ~8 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min, 2 min, 2 min
-- Trend: Fast execution on foundational type/config work
+- Last 5 plans: 4 min, 2 min, 2 min, 8 min
+- Trend: TDD plans take ~2-3x longer due to red-green cycle
 
 *Updated after each plan completion*
 
@@ -55,6 +56,9 @@ Recent decisions affecting current work:
 - [01-02]: getCollection helper uses MONGODB_DB env var with quotepilot fallback -- avoids hardcoding database name
 - [01-03]: env.ts not imported in Phase 1 -- MongoDB singleton reads process.env directly; env.ts import starts Phase 2 so dev server works without configured .env.local
 - [01-03]: getEnv() treats empty string as missing -- prevents silent failures from accidentally empty vars
+- [02-02]: getCollection<Document> cast used for CreditLogEntry -- interface lacks index signature required by Record<string, unknown> constraint
+- [02-02]: process.env.TINYFISH_CREDIT_BUDGET read directly with fallback '17500' -- env.ts throws on missing required vars, CREDIT_BUDGET is optional
+- [02-02]: Mock-mode calls log creditsUsed=0 -- exercises pipeline without burning real credits; failed calls also logged (credits burned regardless)
 
 ### Pending Todos
 
@@ -72,5 +76,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 1 Plan 03 -- env validation (src/lib/env.ts), landing page (QuotePilot h1 + Get Quotes CTA), .env files. Phase 1 Foundation COMPLETE. Ready for Phase 2 (TinyFish Integration and Safety Rails).
+Stopped at: Completed Phase 2 Plan 02 -- credit tracking TDD (src/lib/credits.ts, src/lib/__tests__/credits.test.ts), vitest infrastructure. 13 tests pass. Phase 2 Plan 02 COMPLETE. Next: Phase 2 Plan 01 (TinyFish client wrapper) or Plan 03 (carrier registry).
 Resume file: None
