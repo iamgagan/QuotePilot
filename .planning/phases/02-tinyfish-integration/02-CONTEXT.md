@@ -30,24 +30,62 @@ TinyFish API client wrapper (live + mock modes), credit consumption tracking wit
 - Credit tracking writes to creditLog MongoDB collection on every API call regardless of success or failure — failed calls still burn credits
 - Budget amount configurable via TINYFISH_CREDIT_BUDGET env var (default 17500)
 
+### Hartford goal template
+- Highly detailed natural-language instructions — step-by-step, not vague
+- Goal string explicitly tells the agent: which URL to navigate to (thehartford.com/business-insurance), what to select on each step (General Liability, matching industry, business entity type), every field to fill (business name, ZIP, revenue, employee count, years in business), to click Next/Continue on every form page
+- Stop at the quote results page — do NOT click Buy or Purchase
+- End the goal with the exact JSON schema to return: carrier, monthlyPremium, annualPremium, perOccurrenceLimit, aggregateLimit, deductible, includedCoverages array, exclusions array, quoteId, validUntil
+- monthlyPremium and annualPremium are must-extract fields — if nothing else extracts, those two must
+- Include literal instruction "Return result in JSON format" — TinyFish needs this to return structured data instead of plain text
+- Single goal string format (not multi-step structured) — one long natural-language string with all instructions
+- Goal template is a function: buildHartfordGoal(business: BusinessProfile): string — interpolates business data into the goal string
+- Validation via manual Playground test: copy goal into TinyFish Playground, run with Mario's Pizza data, verify JSON output matches schema
+
+### Error & timeout handling
+- Three failure categories with different handling:
+  1. **NETWORK_ERROR** — TinyFish API unreachable: retry once after 3 seconds, then mark as failed
+  2. **AGENT_FAILED** — TinyFish agent runs but can't complete form (CAPTCHA, portal down, form changed): no retry, store partial message from TinyFish
+  3. **TIMEOUT** — No response after 5 minutes: abort via AbortController and mark as failed
+- Failed carriers set status: 'failed' and error: { type, message } in CarrierResult document
+- SSE stream reports failures immediately as they occur (real-time red cards on dashboard)
+- User sees error type + generic message (e.g. "Hartford: Agent Failed — Could not complete the quote form"). Internal details in logs only.
+- No UI retry button in Phase 2 — that's Phase 9
+- Full exponential backoff retry comes in Phase 6
+- Application-level AbortController with 5-minute signal on fetch calls for clean cancellation
+
+### Carrier registry
+- Database-driven registry in MongoDB carriers collection (not static file)
+- Auto-seed on startup: if carriers collection is empty, insert 8 default carriers on first server boot
+- Core fields per carrier: id, name, slug, priority (P0/P1/P2), portalUrl, enabled (boolean), coverageTypes (array)
+- Extensible later with additional fields (logo, description, supported states) in Phase 7+
+
+### Field-map stubs
+- Typed stub functions: one file per carrier (e.g. hartford.ts) exporting normalizeHartford() function
+- Hartford's normalizer is implemented; other 7 carriers throw "not implemented"
+- Type-safe contracts — each normalizer takes raw TinyFish response and returns NormalizedQuote
+
 ### Claude's Discretion
-- Hartford goal template structure and natural-language instruction approach
-- Error and timeout handling strategy (retry policy, timeout values, failure surfacing)
-- Carrier registry data model and field-map stub design
+- Exact mock fixture data values (plausible premiums, coverage amounts)
+- User-friendly error messages wording
+- Auto-seed implementation details (timing, error handling if seed fails)
 
 </decisions>
 
 <specifics>
 ## Specific Ideas
 
-No specific requirements beyond decisions above — open to standard approaches for Hartford template and error handling.
+- Hartford goal template should read like instructions you'd give a human assistant filling out the form — explicit about every click, every field
+- "Return result in JSON format" is a TinyFish-specific requirement — without it, the agent returns plain text summaries instead of parseable JSON
+- The 17,500 credit budget maps to the TinyFish plan's included credits — this is a real constraint, not arbitrary
 
 </specifics>
 
 <deferred>
 ## Deferred Ideas
 
-None — discussion stayed within phase scope
+- UI retry button for failed carriers — Phase 9
+- Exponential backoff retry policy — Phase 6
+- Extended carrier metadata (logo, description, state restrictions) — Phase 7+
 
 </deferred>
 
