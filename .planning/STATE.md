@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 2 of 9 (TinyFish Integration and Safety Rails) -- IN PROGRESS
-Plan: 2 of 4 in Phase 2 -- plan 02 complete
-Status: Phase 2 in progress -- credit tracking TDD complete, awaiting client wrapper (plan 01) and carrier registry (plan 03)
-Last activity: 2026-02-24 -- Completed Phase 2 Plan 02 (credit tracking TDD: logCredit, getCreditSummary, checkPreflightBudget)
+Plan: 2 of 4 in Phase 2 -- plans 01 + 02 complete
+Status: Phase 2 in progress -- TinyFish client + SSE parser + mock fixtures complete (01), credit tracking TDD complete (02), awaiting carrier registry (03) + Hartford goal template (04)
+Last activity: 2026-02-24 -- Completed Phase 2 Plan 01 (TinyFish client wrapper, SSE stream parser, 8-carrier mock fixtures)
 
-Progress: [█░░░░░░░░░] 12%
+Progress: [█░░░░░░░░░] 15%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: 4 min
-- Total execution time: 0.27 hours
+- Total execution time: 0.32 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 3/3 | ~8 min | ~3 min |
-| 02-tinyfish-integration | 1/4 | ~8 min | ~8 min |
+| 02-tinyfish-integration | 2/4 | ~11 min | ~6 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min, 2 min, 2 min, 8 min
-- Trend: TDD plans take ~2-3x longer due to red-green cycle
+- Last 5 plans: 2 min, 2 min, 8 min, 3 min
+- Trend: TDD plans take ~2-3x longer due to red-green cycle; non-TDD plans 2-4 min
 
 *Updated after each plan completion*
 
@@ -59,6 +59,9 @@ Recent decisions affecting current work:
 - [02-02]: getCollection<Document> cast used for CreditLogEntry -- interface lacks index signature required by Record<string, unknown> constraint
 - [02-02]: process.env.TINYFISH_CREDIT_BUDGET read directly with fallback '17500' -- env.ts throws on missing required vars, CREDIT_BUDGET is optional
 - [02-02]: Mock-mode calls log creditsUsed=0 -- exercises pipeline without burning real credits; failed calls also logged (credits burned regardless)
+- [02-01]: TinyFishClient constructor takes mockMode flag (not reading env.ts at import) -- avoids server crash on startup when TINYFISH_API_KEY not set
+- [02-01]: carrierId optional field on TinyFishRequest (not URL-parsed) -- mock uses it for fixture lookup, live path ignores it
+- [02-01]: getCollection<T> constraint fixed from Record<string,unknown> to Record<string,any> -- matches MongoDB driver's own Document type; CreditLogEntry+ObjectId now compiles
 
 ### Pending Todos
 
@@ -68,7 +71,7 @@ Recent decisions affecting current work:
 
 ### Blockers/Concerns
 
-- TinyFish auth header (X-API-Key vs Authorization: Bearer) must be verified in Playground before Phase 2 coding
+- TinyFish auth header confirmed: X-API-Key (verified via cookbook; SPEC.md had wrong Authorization: Bearer -- client.ts uses correct header)
 - TinyFish concurrent session limits unknown -- may need pLimit concurrency cap in Phase 6
 - Carrier JSON response structures unknown until Playground runs succeed -- Phase 7 normalizer field maps require discovery
 - User setup required: MongoDB Atlas + TinyFish credentials needed before Phase 2 executes
@@ -76,5 +79,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 2 Plan 02 -- credit tracking TDD (src/lib/credits.ts, src/lib/__tests__/credits.test.ts), vitest infrastructure. 13 tests pass. Phase 2 Plan 02 COMPLETE. Next: Phase 2 Plan 01 (TinyFish client wrapper) or Plan 03 (carrier registry).
+Stopped at: Completed Phase 2 Plan 01 -- TinyFishClient (src/lib/tinyfish/client.ts), SSE stream parser (stream-parser.ts), 8-carrier mock fixtures (mock/fixtures.ts), delay helper (mock/delay.ts). npm run build passes. Phase 2 Plan 01 COMPLETE. Next: Phase 2 Plan 03 (carrier registry) or Plan 04 (Hartford goal template).
 Resume file: None
