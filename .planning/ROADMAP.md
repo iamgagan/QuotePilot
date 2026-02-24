@@ -33,12 +33,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. MongoDB connection singleton successfully connects to Atlas M0 and can read/write a test document
   3. All TypeScript interfaces (BusinessProfile, QuoteRun, CarrierResult, NormalizedQuote) compile and are importable from `src/types/`
   4. Environment variables (TINYFISH_API_KEY, MONGODB_URI) load correctly from .env.local
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: Next.js 16 project scaffolding with Tailwind v4 and shadcn/ui
-- [ ] 01-02: TypeScript interfaces and MongoDB singleton with connection reuse
-- [ ] 01-03: Landing page shell and environment configuration
+- [ ] 01-01-PLAN.md — Next.js 16 project scaffolding with Tailwind v4 upgrade and shadcn/ui initialization
+- [ ] 01-02-PLAN.md — TypeScript interfaces (all domain types with nullable numerics) and MongoDB connection singleton
+- [ ] 01-03-PLAN.md — Centralized environment configuration, .env files, and landing page shell
 
 ### Phase 2: TinyFish Integration and Safety Rails
 **Goal**: TinyFish client wrapper works in both live and mock modes, credit consumption is tracked and gated, and the Hartford goal template is validated in Playground
