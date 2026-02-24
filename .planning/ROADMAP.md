@@ -12,7 +12,7 @@ QuotePilot delivers a working agentic insurance quoting engine in 9 phases. The 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - Next.js 16 project scaffolding, TypeScript interfaces, MongoDB singleton, environment configuration
+- [x] **Phase 1: Foundation** - Next.js 16 project scaffolding, TypeScript interfaces, MongoDB singleton, environment configuration
 - [ ] **Phase 2: TinyFish Integration and Safety Rails** - TinyFish client wrapper, mock mode, credit tracking, credit pre-flight gate, Hartford goal template
 - [ ] **Phase 3: Intake Wizard** - 4-step business info form with validation, carrier selection, demo prefill, ZIP-to-state
 - [ ] **Phase 4: Single Carrier Pipeline** - POST /api/quote with waitUntil, GET endpoint, SSE stream route, Hartford end-to-end working
@@ -38,7 +38,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 - [x] 01-01-PLAN.md — Next.js 16 project scaffolding with Tailwind v4 upgrade and shadcn/ui initialization
 - [x] 01-02-PLAN.md — TypeScript interfaces (all domain types with nullable numerics) and MongoDB connection singleton
-- [ ] 01-03-PLAN.md — Centralized environment configuration, .env files, and landing page shell
+- [x] 01-03-PLAN.md — Centralized environment configuration, .env files, and landing page shell
 
 ### Phase 2: TinyFish Integration and Safety Rails
 **Goal**: TinyFish client wrapper works in both live and mock modes, credit consumption is tracked and gated, and the Hartford goal template is validated in Playground
@@ -190,7 +190,7 @@ Note: Phases 2 and 3 can execute in parallel (independent dependencies on Phase 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 1/3 | In progress | - |
+| 1. Foundation | 3/3 | Complete | 2026-02-24 |
 | 2. TinyFish Integration and Safety Rails | 0/4 | Not started | - |
 | 3. Intake Wizard | 0/3 | Not started | - |
 | 4. Single Carrier Pipeline | 0/3 | Not started | - |
