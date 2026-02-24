@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Next.js 16 project scaffolding, TypeScript interfaces, MongoDB singleton, environment configuration
 - [x] **Phase 2: TinyFish Integration and Safety Rails** - TinyFish client wrapper, mock mode, credit tracking, credit pre-flight gate, Hartford goal template (completed 2026-02-24)
-- [ ] **Phase 3: Intake Wizard** - 4-step business info form with validation, carrier selection, demo prefill, ZIP-to-state
+- [x] **Phase 3: Intake Wizard** - 4-step business info form with validation, carrier selection, demo prefill, ZIP-to-state (completed 2026-02-24)
 - [ ] **Phase 4: Single Carrier Pipeline** - POST /api/quote with waitUntil, GET endpoint, SSE stream route, Hartford end-to-end working
 - [ ] **Phase 5: Real-Time Dashboard** - AgentStatusGrid, StreamingTimeline, useQuoteStream hook, live status updates
 - [ ] **Phase 6: Parallel Execution and P0 Carriers** - Promise.all fan-out, Hiscox + biBerk templates, retry with backoff, per-carrier timeout
@@ -73,7 +73,7 @@ Plans:
 Plans:
 - [x] 03-01-PLAN.md — Install deps, Zod schema, constants, WizardShell + Stepper + page route with slide transitions
 - [x] 03-02-PLAN.md — Steps 1-2: business basics (name, industry combobox, ZIP auto-fill, entity type) and business details (revenue formatting, employees, years, claims)
-- [ ] 03-03-PLAN.md — Steps 3-4: coverage type toggle cards, carrier picker grid with difficulty badges + Select All/Deselect All, demo prefill, end-to-end verification checkpoint
+- [x] 03-03-PLAN.md — Steps 3-4: coverage type toggle cards, carrier picker grid with difficulty badges + Select All/Deselect All, demo prefill, end-to-end verification checkpoint
 
 ### Phase 4: Single Carrier Pipeline
 **Goal**: The full quote pipeline works end-to-end for one carrier -- user submits the form, the API dispatches Hartford via waitUntil, results stream back via SSE, and persist in MongoDB
@@ -192,7 +192,7 @@ Note: Phases 2 and 3 can execute in parallel (independent dependencies on Phase 
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete    | 2026-02-24 |
 | 2. TinyFish Integration and Safety Rails | 4/4 | Complete    | 2026-02-24 |
-| 3. Intake Wizard | 2/3 | In Progress | - |
+| 3. Intake Wizard | 3/3 | Complete    | 2026-02-24 |
 | 4. Single Carrier Pipeline | 0/3 | Not started | - |
 | 5. Real-Time Dashboard | 0/3 | Not started | - |
 | 6. Parallel Execution and P0 Carriers | 0/3 | Not started | - |

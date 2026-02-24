@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 3 of 9 (First Carrier, First Quote) -- IN PROGRESS
-Plan: 2 of N in Phase 3 -- Plan 02 complete (Step1Basics + IndustryCombobox + Step2Details)
-Status: Phase 3 Plan 02 COMPLETE -- Step1 (name/industry/entity/ZIP/state with auto-fill) + Step2 (revenue/employees/years/claims). Plan 03 next (Step3Coverage + Step4Carriers).
-Last activity: 2026-02-24 -- Completed Phase 3 Plan 02 (IndustryCombobox, Step1Basics with ZIP-to-state, Step2Details with revenue formatting)
+Plan: 3 of N in Phase 3 -- Plan 03 complete (Step3Coverage + Step4Carriers + end-to-end wizard verification)
+Status: Phase 3 Plan 03 COMPLETE -- All 4 wizard steps functional. Step3 (coverage toggle cards), Step4 (carrier picker with difficulty badges). Complete intake wizard verified end-to-end. Phase 3 Plan 04 next (API routes + MongoDB quote sessions).
+Last activity: 2026-02-24 -- Completed Phase 3 Plan 03 (Step3Coverage, Step4Carriers, full wizard flow human-verified)
 
-Progress: [████░░░░░░] 27%
+Progress: [█████░░░░░] 30%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 4 min
-- Total execution time: 0.45 hours
+- Total execution time: 0.53 hours
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [████░░░░░░] 27%
 |-------|-------|-------|----------|
 | 01-foundation | 3/3 | ~8 min | ~3 min |
 | 02-tinyfish-integration | 4/4 | ~20 min | ~5 min |
-| 03-intake-wizard | 2/N | ~8 min | ~4 min |
+| 03-intake-wizard | 3/N | ~13 min | ~4 min |
 
 **Recent Trend:**
-- Last 5 plans: 3 min, 6 min, 3 min, 5 min, 3 min
+- Last 5 plans: 3 min, 6 min, 3 min, 5 min, 5 min
 - Trend: TDD plans take ~2-3x longer due to red-green cycle; non-TDD plans 2-6 min
 
 *Updated after each plan completion*
@@ -73,6 +73,9 @@ Recent decisions affecting current work:
 - [03-02]: Dynamic import zipcodes-us inside ZIP onBlur handler -- avoids bundling large ZIP dataset at page load; find()+stateCode (not lookup()+state as plan said)
 - [03-02]: useFormContext() for setValue in step components -- no prop drilling needed; available because WizardShell uses <Form> which is FormProvider
 - [03-02]: RevenueField extracted as named component -- useState/useEffect inside FormField render callback works but extraction makes hooks intent clearer
+- [03-03]: Toggle card UX for coverage types and carrier selection -- more visual than checkboxes/radio, fits clean wizard aesthetic per CONTEXT.md
+- [03-03]: Select All / Deselect All as cursor-pointer text links (not shadcn Button) -- less dominant visually, consistent with CONTEXT.md carrier picker spec
+- [03-03]: Carrier logo placeholders as colored divs with initial letter -- no external image dependencies; Phase 7+ can swap in real logos
 
 ### Pending Todos
 
@@ -90,5 +93,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 3 Plan 02 -- IndustryCombobox (shadcn Popover+Command), Step1Basics (5 fields with ZIP-to-state auto-fill via zipcodes-us find()), Step2Details (revenue $X,XXX formatting, employees, years, claims checkbox). Build passes. Next: Phase 3 Plan 03 (Step3Coverage + Step4Carriers implementations).
+Stopped at: Completed Phase 3 Plan 03 -- Step3Coverage (5 coverage toggle cards with plain-language labels + at-least-one validation), Step4Carriers (8 carrier cards with difficulty badges + Select All/Deselect All). Full 4-step wizard flow human-verified end-to-end (all 14 checks approved). All 9 INTAKE requirements satisfied. Next: Phase 3 Plan 04 (API routes + MongoDB quote sessions).
 Resume file: None
