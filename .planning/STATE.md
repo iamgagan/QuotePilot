@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** A small business owner enters their info once and watches real insurance quotes stream in from multiple carriers simultaneously, culminating in a side-by-side comparison they can actually understand.
-**Current focus:** Phase 2: TinyFish Integration and Safety Rails
+**Current focus:** Phase 3: First Carrier, First Quote (Hartford end-to-end)
 
 ## Current Position
 
-Phase: 2 of 9 (TinyFish Integration and Safety Rails) -- IN PROGRESS
-Plan: 3 of 4 in Phase 2 -- plans 01 + 02 + 03 complete
-Status: Phase 2 in progress -- TinyFish client + SSE parser + mock fixtures complete (01), credit tracking TDD complete (02), carrier registry + Hartford goal template + normalizers complete (03), awaiting Phase 2 Plan 04
-Last activity: 2026-02-24 -- Completed Phase 2 Plan 03 (carrier registry, Hartford goal template, Hartford normalizer, 7-carrier stubs)
+Phase: 3 of 9 (First Carrier, First Quote) -- READY TO START
+Plan: 0 of N in Phase 3 -- Phase 2 complete (all 4 plans done)
+Status: Phase 2 COMPLETE -- TinyFish client + SSE parser + mock fixtures (01), credit tracking TDD (02), carrier registry + Hartford goal template + normalizers (03), env integration + Hartford approval (04). Phase 3 next.
+Last activity: 2026-02-24 -- Completed Phase 2 Plan 04 (env integration, Hartford goal template approved, Phase 2 complete)
 
-Progress: [██░░░░░░░░] 18%
+Progress: [███░░░░░░░] 21%
 
 ## Performance Metrics
 
@@ -28,10 +28,10 @@ Progress: [██░░░░░░░░] 18%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 3/3 | ~8 min | ~3 min |
-| 02-tinyfish-integration | 3/4 | ~17 min | ~6 min |
+| 02-tinyfish-integration | 4/4 | ~20 min | ~5 min |
 
 **Recent Trend:**
-- Last 5 plans: 2 min, 2 min, 8 min, 3 min, 6 min
+- Last 5 plans: 2 min, 8 min, 3 min, 6 min, 3 min
 - Trend: TDD plans take ~2-3x longer due to red-green cycle; non-TDD plans 2-6 min
 
 *Updated after each plan completion*
@@ -64,6 +64,8 @@ Recent decisions affecting current work:
 - [02-01]: getCollection<T> constraint fixed from Record<string,unknown> to Record<string,any> -- matches MongoDB driver's own Document type; CreditLogEntry+ObjectId now compiles
 - [02-03]: Carrier interface defined in seed.ts and re-exported from registry.ts -- avoids types/index.ts bloat for carrier-specific metadata that evolves in Phase 7+
 - [02-03]: extractNumber() strips currency symbols/commas before parseFloat -- handles TinyFish returning '$1,000' strings as well as bare numbers
+- [02-04]: Playground validation deferred to Phase 4 -- TinyFish agent timeout is a performance issue not a goal template defect; mock mode covers development through Phase 5
+- [02-04]: Hartford goal template structure approved as-is -- step-by-step GL navigation, JSON schema with required premium fields, safety instruction present
 
 ### Pending Todos
 
@@ -81,5 +83,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 2 Plan 03 -- Carrier registry with auto-seed (src/lib/carriers/registry.ts + seed.ts), Hartford goal template (src/lib/tinyfish/goals/hartford.ts), goal builder registry with 7 stubs (goals/index.ts), Hartford normalizer with defensive extractNumber() (src/lib/carriers/normalizers/hartford.ts), normalizer dispatcher with 7 stubs (normalizers/index.ts). npm run build passes. Phase 2 Plan 03 COMPLETE. Next: Phase 2 Plan 04.
+Stopped at: Completed Phase 2 Plan 04 -- .env.example updated with TINYFISH_CREDIT_BUDGET + TINYFISH_MOCK_FAIL + TINYFISH_BASE_URL, npm run build passes with all Phase 2 modules, Hartford goal template reviewed and approved (Playground validation deferred to Phase 4). Phase 2 COMPLETE. Next: Phase 3 (First Carrier, First Quote -- Hartford end-to-end).
 Resume file: None
