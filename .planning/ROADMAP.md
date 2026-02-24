@@ -2,7 +2,9 @@
 
 ## Overview
 
-QuotePilot delivers a working agentic insurance quoting engine in 9 phases. The journey starts with project foundation and safety rails (mock mode, credit gates), builds upward through a single carrier end-to-end pipeline, expands to parallel execution across 3 then 8 carriers, layers on the comparison engine (normalization + ranking), and finishes with demo-day polish. Each phase delivers a coherent, verifiable capability. The critical architectural corrections (Node.js runtime instead of Edge, waitUntil instead of fire-and-forget, mock mode from day one) are baked into the earliest phases to prevent cascading failures.
+QuotePilot delivers a working agentic insurance quoting engine. The **demo milestone** (Phases 1-6) takes the product from foundation through 3 P0 carriers executing in parallel with real-time SSE streaming on a visual dashboard. The journey starts with project foundation and safety rails (mock mode, credit gates), builds upward through a single carrier end-to-end pipeline, adds a real-time dashboard, and expands to parallel execution across 3 carriers. Each phase delivers a coherent, verifiable capability. The critical architectural corrections (Node.js runtime instead of Edge, waitUntil instead of fire-and-forget, mock mode from day one) are baked into the earliest phases to prevent cascading failures.
+
+**Demo-ready after Phase 6** — 3 carriers streaming in parallel on a live dashboard. Future phases add comparison engine, full carrier coverage, and polish.
 
 ## Phases
 
@@ -12,12 +14,15 @@ QuotePilot delivers a working agentic insurance quoting engine in 9 phases. The 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
+### Demo Milestone (Phases 1-6)
 - [x] **Phase 1: Foundation** - Next.js 16 project scaffolding, TypeScript interfaces, MongoDB singleton, environment configuration
 - [x] **Phase 2: TinyFish Integration and Safety Rails** - TinyFish client wrapper, mock mode, credit tracking, credit pre-flight gate, Hartford goal template (completed 2026-02-24)
 - [x] **Phase 3: Intake Wizard** - 4-step business info form with validation, carrier selection, demo prefill, ZIP-to-state (completed 2026-02-24)
 - [ ] **Phase 4: Single Carrier Pipeline** - POST /api/quote with waitUntil, GET endpoint, SSE stream route, Hartford end-to-end working
 - [ ] **Phase 5: Real-Time Dashboard** - AgentStatusGrid, StreamingTimeline, useQuoteStream hook, live status updates
 - [ ] **Phase 6: Parallel Execution and P0 Carriers** - Promise.all fan-out, Hiscox + biBerk templates, retry with backoff, per-carrier timeout
+
+### Future Phases (Post-Demo)
 - [ ] **Phase 7: Comparison Engine** - Normalizer with per-carrier field maps, ranker with weighted scoring, QuoteCards, ComparisonMatrix
 - [ ] **Phase 8: Full Carrier Coverage** - P1 and P2 carrier goal templates, all 8 carriers producing quotes, Playground validation gate
 - [ ] **Phase 9: Demo Polish and Monitoring** - Error states, responsive layout, quote history, shareable URLs, coverage gap detector, credit display, rate limiting
@@ -183,11 +188,12 @@ Plans:
 
 ## Progress
 
-**Execution Order:**
-Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
+**Execution Order (Demo Milestone):**
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 
 Note: Phases 2 and 3 can execute in parallel (independent dependencies on Phase 1).
 
+**Demo Milestone**
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete    | 2026-02-24 |
@@ -196,6 +202,10 @@ Note: Phases 2 and 3 can execute in parallel (independent dependencies on Phase 
 | 4. Single Carrier Pipeline | 0/3 | Not started | - |
 | 5. Real-Time Dashboard | 0/3 | Not started | - |
 | 6. Parallel Execution and P0 Carriers | 0/3 | Not started | - |
+
+**Future Phases (Post-Demo)**
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
 | 7. Comparison Engine | 0/4 | Not started | - |
 | 8. Full Carrier Coverage | 0/3 | Not started | - |
 | 9. Demo Polish and Monitoring | 0/6 | Not started | - |
