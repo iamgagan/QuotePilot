@@ -1,0 +1,200 @@
+"use client";
+
+// WizardShell — Core orchestrator for the 4-step business intake wizard.
+//
+// Architecture (per RESEARCH.md Pattern 1):
+// - Single useForm<BusinessProfileFormData> instance shared across all 4 steps
+// - Each step component receives control + errors props — reads from shared form state
+// - Per-step validation via trigger(STEP_FIELDS[step]) on Next click
+// - Only the final "Get Quotes" button calls handleSubmit
+// - Slide transitions implemented in pure Tailwind CSS (no Framer Motion)
+//
+// Phase 4 wires onSubmit to POST /api/quote — currently logs to console.
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+
+import { businessProfileSchema, STEP_FIELDS } from "@/lib/validators/intake";
+import type { BusinessProfileFormData } from "@/lib/validators/intake";
+import { MARIO_PREFILL } from "@/lib/constants/mario-prefill";
+import { Form } from "@/components/ui/form";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { WizardStepper } from "./WizardStepper";
+import { Step1Basics } from "./Step1Basics";
+import { Step2Details } from "./Step2Details";
+import { Step3Coverage } from "./Step3Coverage";
+import { Step4Carriers } from "./Step4Carriers";
+
+const STEP_LABELS = ["Basics", "Details", "Coverage", "Carriers"];
+const TOTAL_STEPS = 4;
+
+// Step component definitions — Plans 02/03 replace the placeholder implementations
+const STEP_COMPONENTS = [Step1Basics, Step2Details, Step3Coverage, Step4Carriers];
+
+export function WizardShell() {
+  const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
+
+  const form = useForm<BusinessProfileFormData>({
+    resolver: zodResolver(businessProfileSchema),
+    mode: "onBlur",
+    defaultValues: {
+      name: "",
+      industry: "",
+      entityType: "llc",
+      zip: "",
+      state: "",
+      annualRevenue: 0,
+      employeeCount: 1,
+      yearsInBusiness: 0,
+      hasClaimsHistory: false,
+      coverageTypes: ["gl"],
+      // All 8 carriers selected by default — user can deselect in Step 4
+      selectedCarriers: [
+        "hartford",
+        "hiscox",
+        "biberk",
+        "next-insurance",
+        "thimble",
+        "simply-business",
+        "progressive",
+        "coverwallet",
+      ],
+    },
+  });
+
+  // handleNext: validate current step fields before advancing.
+  // MUST be type="button" — not form submit. See RESEARCH.md Pitfall 2.
+  const handleNext = async () => {
+    const isValid = await form.trigger(STEP_FIELDS[step]);
+    if (!isValid) return;
+    setDirection("forward");
+    setStep((s) => s + 1);
+  };
+
+  const handleBack = () => {
+    setDirection("back");
+    setStep((s) => s - 1);
+  };
+
+  // Phase 4: replace console.log with POST /api/quote
+  const onSubmit = (data: BusinessProfileFormData) => {
+    console.log("Submit:", data);
+  };
+
+  // Demo prefill: reset entire form to Mario's Pizza LLC test data.
+  // form.reset() replaces all fields simultaneously — avoids stale closure issues.
+  // Reset step to 0 so user can review from the beginning.
+  const handleDemoPrefill = () => {
+    form.reset(MARIO_PREFILL);
+    setStep(0);
+    setDirection("forward");
+  };
+
+  // Slide transition logic (RESEARCH.md Pattern 5):
+  // Active step: relative (occupies flow, sets container height) + translate-x-0
+  // Past steps: absolute inset-0 + -translate-x-full (off left edge)
+  // Future steps: absolute inset-0 + translate-x-full (off right edge)
+  const getStepTransform = (index: number) => {
+    if (index === step) return "translate-x-0 relative";
+    if (index < step) return "-translate-x-full absolute inset-0";
+    return "translate-x-full absolute inset-0";
+  };
+
+  const isLastStep = step === TOTAL_STEPS - 1;
+  const isFirstStep = step === 0;
+
+  return (
+    <div className="flex min-h-screen items-start justify-center px-4 py-12">
+      <Card className="w-full max-w-2xl shadow-lg">
+        {/* Card header: title + Demo Prefill button */}
+        <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <CardTitle className="text-xl font-semibold">Get a Quote</CardTitle>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleDemoPrefill}
+            className="h-7 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+            title="Fill with Mario's Pizza LLC demo data"
+          >
+            <Sparkles className="h-3 w-3" />
+            Demo Prefill
+          </Button>
+        </CardHeader>
+
+        {/* Stepper bar */}
+        <WizardStepper
+          currentStep={step}
+          totalSteps={TOTAL_STEPS}
+          labels={STEP_LABELS}
+        />
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            {/* Step content with slide transitions */}
+            <CardContent className="relative overflow-hidden px-6 pb-2">
+              {STEP_COMPONENTS.map((StepComponent, index) => (
+                <div
+                  key={index}
+                  className={cn(
+                    "w-full transition-transform duration-300 ease-in-out",
+                    getStepTransform(index)
+                  )}
+                  aria-hidden={index !== step}
+                >
+                  <StepComponent
+                    control={form.control}
+                    errors={form.formState.errors}
+                  />
+                </div>
+              ))}
+            </CardContent>
+
+            {/* Footer navigation */}
+            <CardFooter className="flex justify-between gap-4 px-6 pt-4 pb-6">
+              {/* Back button — hidden on step 0 */}
+              {!isFirstStep ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleBack}
+                  className="gap-1.5"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Back
+                </Button>
+              ) : (
+                // Empty div maintains flex layout when Back is hidden
+                <div />
+              )}
+
+              {/* Next / Get Quotes button */}
+              {isLastStep ? (
+                <Button type="submit" className="gap-1.5">
+                  Get Quotes
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              ) : (
+                <Button type="button" onClick={handleNext} className="gap-1.5">
+                  Next
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              )}
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+    </div>
+  );
+}
