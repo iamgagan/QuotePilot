@@ -90,12 +90,12 @@ Plans:
   3. SSE route uses Node.js runtime with maxDuration=300 and includes X-Accel-Buffering: no header
   4. Quote results are persisted in MongoDB and the dashboard displays correct data after a full page refresh
   5. Per-carrier status tracks through queued, running, extracting, and completed/failed states in the database
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 04-01: POST /api/quote route -- validate input, persist QuoteRun, dispatch Hartford agent via waitUntil
-- [ ] 04-02: SSE stream route -- Node.js runtime, MongoDB polling, typed event format, keepalive, X-Accel-Buffering header
-- [ ] 04-03: GET /api/quote/[id] route and basic result display page at /quote/[id]
+- [ ] 04-01-PLAN.md — POST /api/quote with after() background dispatch, GET /api/quote/[id], WizardShell submission wiring
+- [ ] 04-02-PLAN.md — SSE stream route (Node.js runtime, MongoDB polling, keepalive, X-Accel-Buffering) + useQuoteStream hook
+- [ ] 04-03-PLAN.md — Results page /quote/[id] with CarrierStatusCard, QuoteResultCard, business summary, and end-to-end verification
 
 ### Phase 5: Real-Time Dashboard
 **Goal**: Users watch live agent progress on a visual dashboard with an animated status grid, streaming event timeline, and clear completion signal
