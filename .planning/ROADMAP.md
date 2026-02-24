@@ -68,12 +68,12 @@ Plans:
   3. Submitting the form with invalid data shows inline field-specific error messages (not a generic alert)
   4. Clicking the "Demo Prefill" button populates every field with Mario's Pizza LLC test data in one click
   5. User can see carrier difficulty and estimated steps for each carrier before selecting them
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: Wizard shell with react-hook-form, step navigation, and Zod v3 validation schemas
-- [ ] 03-02: Steps 1-2 -- business basics (name, industry, ZIP, entity type) and business details (revenue, employees, years, claims)
-- [ ] 03-03: Steps 3-4 -- coverage type selection, carrier picker with Select All/Deselect All, difficulty metadata, demo prefill
+- [ ] 03-01-PLAN.md — Install deps, Zod schema, constants, WizardShell + Stepper + page route with slide transitions
+- [ ] 03-02-PLAN.md — Steps 1-2: business basics (name, industry combobox, ZIP auto-fill, entity type) and business details (revenue formatting, employees, years, claims)
+- [ ] 03-03-PLAN.md — Steps 3-4: coverage type toggle cards, carrier picker grid with difficulty badges + Select All/Deselect All, demo prefill, end-to-end verification checkpoint
 
 ### Phase 4: Single Carrier Pipeline
 **Goal**: The full quote pipeline works end-to-end for one carrier -- user submits the form, the API dispatches Hartford via waitUntil, results stream back via SSE, and persist in MongoDB
