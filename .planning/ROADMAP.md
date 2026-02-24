@@ -50,13 +50,13 @@ Plans:
   3. Every TinyFish API call is logged to the creditLog collection with quoteRunId, carrierId, creditsUsed, and timestamp
   4. A quote run request is rejected when the remaining credit budget is insufficient (credit pre-flight gate)
   5. Hartford goal template produces a valid quote extraction when run manually in TinyFish Playground with Mario's Pizza test data
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 02-01: TinyFish client wrapper with run() and runSSE() methods, mock mode interceptor
-- [ ] 02-02: Credit tracking system -- creditLog collection, pre-flight gate, budget calculation
-- [ ] 02-03: Hartford goal template development and Playground validation
-- [ ] 02-04: Carrier registry and field-map scaffold -- empty field map stubs for all 8 carriers
+- [ ] 02-01-PLAN.md — TinyFish client wrapper with run()/runSSE(), SSE stream parser, mock mode with fixtures and delay
+- [ ] 02-02-PLAN.md — Credit tracking TDD: logCredit, getCreditSummary, checkPreflightBudget with unit tests
+- [ ] 02-03-PLAN.md — Carrier registry with auto-seed, Hartford goal template, Hartford normalizer, and stubs for 7 carriers
+- [ ] 02-04-PLAN.md — Integration verification, env file updates, and Hartford Playground validation checkpoint
 
 ### Phase 3: Intake Wizard
 **Goal**: Users can enter their business information through a guided 4-step wizard that validates input and lets them select carriers
@@ -191,7 +191,7 @@ Note: Phases 2 and 3 can execute in parallel (independent dependencies on Phase 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete    | 2026-02-24 |
-| 2. TinyFish Integration and Safety Rails | 0/4 | Not started | - |
+| 2. TinyFish Integration and Safety Rails | 0/4 | Planned | - |
 | 3. Intake Wizard | 0/3 | Not started | - |
 | 4. Single Carrier Pipeline | 0/3 | Not started | - |
 | 5. Real-Time Dashboard | 0/3 | Not started | - |
