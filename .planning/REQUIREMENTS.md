@@ -23,7 +23,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **ORCH-01**: System dispatches TinyFish agents to all selected carriers in parallel via Promise.all with waitUntil()
 - [ ] **ORCH-02**: Each carrier agent uses a natural language goal template to navigate the carrier's quote form
-- [ ] **ORCH-03**: Per-carrier status tracks through queued → running → extracting → completed/failed
+- [ ] **ORCH-03**: Per-carrier status tracks through queued -> running -> extracting -> completed/failed
 - [ ] **ORCH-04**: Failed carrier agents retry with exponential backoff (max 3 attempts)
 - [ ] **ORCH-05**: System tracks TinyFish credit consumption per quote run in creditLog collection
 - [ ] **ORCH-06**: User can see per-carrier elapsed time on the dashboard
@@ -31,7 +31,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **ORCH-08**: User can see credit burn rate (used/total) in the UI
 - [ ] **ORCH-09**: Development mock mode (TINYFISH_MOCK_MODE) returns fixture data without consuming credits
 - [ ] **ORCH-10**: Credit pre-flight check prevents quote runs when budget is exhausted
-- [ ] **ORCH-11**: Per-carrier timeout of 5 minutes — mark as failed with TIMEOUT error if exceeded
+- [ ] **ORCH-11**: Per-carrier timeout of 5 minutes -- mark as failed with TIMEOUT error if exceeded
 - [ ] **ORCH-12**: POST /api/quote returns quoteRunId immediately; agent execution runs non-blocking in background via waitUntil()
 
 ### Streaming
@@ -52,7 +52,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **COMP-04**: "Best Value" badge highlights the top-ranked quote
 - [ ] **COMP-05**: QuoteCards slide in as each agent completes with premium, coverage, and deductible
 - [ ] **COMP-06**: Carrier name and logo visible on every card and matrix row
-- [ ] **COMP-07**: Quote run history shows last 5 runs stored in MongoDB on landing page, accessible by direct URL only — no user accounts required
+- [ ] **COMP-07**: Quote run history shows last 5 runs stored in MongoDB on landing page, accessible by direct URL only -- no user accounts required
 - [ ] **COMP-08**: Coverage descriptions use plain-language labels (not insurance jargon)
 - [ ] **COMP-09**: Partial data shown with "partial" badge when agent extracts some but not all fields
 - [ ] **COMP-10**: All dashboard and comparison components are mobile-responsive
@@ -69,19 +69,19 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **INFRA-05**: Vercel deployment with Fluid Compute enabled and proper SSE configuration
 - [ ] **INFRA-06**: Environment variable configuration (.env.local + Vercel dashboard)
 - [ ] **INFRA-07**: NormalizedQuote interface defines monthlyPremium, annualPremium, perOccurrenceLimit, aggregateLimit, deductible, includedCoverages[], exclusions[], quoteId, validUntil
-- [ ] **INFRA-08**: creditLog collection records every TinyFish API call with quoteRunId, carrierId, creditsUsed, timestamp — running total always visible
+- [ ] **INFRA-08**: creditLog collection records every TinyFish API call with quoteRunId, carrierId, creditsUsed, timestamp -- running total always visible
 
 ### Carriers
 
-- [ ] **CARR-01**: Hartford (P0) goal template — thehartford.com/business-insurance — tested and producing valid quotes
-- [ ] **CARR-02**: Hiscox (P0) goal template — hiscox.com/small-business-insurance — tested and producing valid quotes
-- [ ] **CARR-03**: biBerk (P0) goal template — biberk.com — tested and producing valid quotes
-- [ ] **CARR-04**: Next Insurance (P1) goal template — nextinsurance.com — tested and producing valid quotes
-- [ ] **CARR-05**: Thimble (P1) goal template — thimble.com — tested and producing valid quotes
-- [ ] **CARR-06**: Simply Business (P1) goal template — simplybusiness.com — tested and producing valid quotes
-- [ ] **CARR-07**: Progressive (P2) goal template — progressivecommercial.com — tested and producing valid quotes
-- [ ] **CARR-08**: CoverWallet (P2) goal template — coverwallet.com — tested and producing valid quotes
-- [ ] **CARR-09**: Every goal template must be validated in TinyFish Playground before Phase 3 execution — no exceptions
+- [ ] **CARR-01**: Hartford (P0) goal template -- thehartford.com/business-insurance -- tested and producing valid quotes
+- [ ] **CARR-02**: Hiscox (P0) goal template -- hiscox.com/small-business-insurance -- tested and producing valid quotes
+- [ ] **CARR-03**: biBerk (P0) goal template -- biberk.com -- tested and producing valid quotes
+- [ ] **CARR-04**: Next Insurance (P1) goal template -- nextinsurance.com -- tested and producing valid quotes
+- [ ] **CARR-05**: Thimble (P1) goal template -- thimble.com -- tested and producing valid quotes
+- [ ] **CARR-06**: Simply Business (P1) goal template -- simplybusiness.com -- tested and producing valid quotes
+- [ ] **CARR-07**: Progressive (P2) goal template -- progressivecommercial.com -- tested and producing valid quotes
+- [ ] **CARR-08**: CoverWallet (P2) goal template -- coverwallet.com -- tested and producing valid quotes
+- [ ] **CARR-09**: Every goal template must be validated in TinyFish Playground before Phase 3 execution -- no exceptions
 
 ## v2 Requirements
 
@@ -112,7 +112,7 @@ Explicitly excluded. Documented to prevent scope creep.
 
 | Feature | Reason |
 |---------|--------|
-| Lead generation / broker referral | Destroys user trust — the explicit pain point QuotePilot solves |
+| Lead generation / broker referral | Destroys user trust -- the explicit pain point QuotePilot solves |
 | Policy purchase / quote binding | Requires broker licensing across 50 states; not achievable in v1 |
 | Coverage recommendations ("buy this one") | Insurance advice regulations in most states require broker license |
 | Carrier credential storage | Security liability and carrier ToS violation |
@@ -126,13 +126,70 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| — | — | Pending |
+| INTAKE-01 | Phase 3: Intake Wizard | Pending |
+| INTAKE-02 | Phase 3: Intake Wizard | Pending |
+| INTAKE-03 | Phase 3: Intake Wizard | Pending |
+| INTAKE-04 | Phase 3: Intake Wizard | Pending |
+| INTAKE-05 | Phase 3: Intake Wizard | Pending |
+| INTAKE-06 | Phase 3: Intake Wizard | Pending |
+| INTAKE-07 | Phase 3: Intake Wizard | Pending |
+| INTAKE-08 | Phase 3: Intake Wizard | Pending |
+| INTAKE-09 | Phase 3: Intake Wizard | Pending |
+| ORCH-01 | Phase 4: Single Carrier Pipeline | Pending |
+| ORCH-02 | Phase 4: Single Carrier Pipeline | Pending |
+| ORCH-03 | Phase 4: Single Carrier Pipeline | Pending |
+| ORCH-04 | Phase 6: Parallel Execution and P0 Carriers | Pending |
+| ORCH-05 | Phase 9: Demo Polish and Monitoring | Pending |
+| ORCH-06 | Phase 5: Real-Time Dashboard | Pending |
+| ORCH-07 | Phase 9: Demo Polish and Monitoring | Pending |
+| ORCH-08 | Phase 9: Demo Polish and Monitoring | Pending |
+| ORCH-09 | Phase 2: TinyFish Integration and Safety Rails | Pending |
+| ORCH-10 | Phase 2: TinyFish Integration and Safety Rails | Pending |
+| ORCH-11 | Phase 6: Parallel Execution and P0 Carriers | Pending |
+| ORCH-12 | Phase 4: Single Carrier Pipeline | Pending |
+| STRM-01 | Phase 4: Single Carrier Pipeline | Pending |
+| STRM-02 | Phase 4: Single Carrier Pipeline | Pending |
+| STRM-03 | Phase 4: Single Carrier Pipeline | Pending |
+| STRM-04 | Phase 4: Single Carrier Pipeline | Pending |
+| STRM-05 | Phase 5: Real-Time Dashboard | Pending |
+| STRM-06 | Phase 5: Real-Time Dashboard | Pending |
+| STRM-07 | Phase 5: Real-Time Dashboard | Pending |
+| COMP-01 | Phase 7: Comparison Engine | Pending |
+| COMP-02 | Phase 7: Comparison Engine | Pending |
+| COMP-03 | Phase 7: Comparison Engine | Pending |
+| COMP-04 | Phase 7: Comparison Engine | Pending |
+| COMP-05 | Phase 7: Comparison Engine | Pending |
+| COMP-06 | Phase 7: Comparison Engine | Pending |
+| COMP-07 | Phase 9: Demo Polish and Monitoring | Pending |
+| COMP-08 | Phase 7: Comparison Engine | Pending |
+| COMP-09 | Phase 7: Comparison Engine | Pending |
+| COMP-10 | Phase 9: Demo Polish and Monitoring | Pending |
+| COMP-11 | Phase 7: Comparison Engine | Pending |
+| COMP-12 | Phase 9: Demo Polish and Monitoring | Pending |
+| COMP-13 | Phase 9: Demo Polish and Monitoring | Pending |
+| INFRA-01 | Phase 1: Foundation | Pending |
+| INFRA-02 | Phase 1: Foundation | Pending |
+| INFRA-03 | Phase 2: TinyFish Integration and Safety Rails | Pending |
+| INFRA-04 | Phase 8: Full Carrier Coverage | Pending |
+| INFRA-05 | Phase 4: Single Carrier Pipeline | Pending |
+| INFRA-06 | Phase 1: Foundation | Pending |
+| INFRA-07 | Phase 1: Foundation | Pending |
+| INFRA-08 | Phase 2: TinyFish Integration and Safety Rails | Pending |
+| CARR-01 | Phase 2: TinyFish Integration and Safety Rails | Pending |
+| CARR-02 | Phase 6: Parallel Execution and P0 Carriers | Pending |
+| CARR-03 | Phase 6: Parallel Execution and P0 Carriers | Pending |
+| CARR-04 | Phase 8: Full Carrier Coverage | Pending |
+| CARR-05 | Phase 8: Full Carrier Coverage | Pending |
+| CARR-06 | Phase 8: Full Carrier Coverage | Pending |
+| CARR-07 | Phase 8: Full Carrier Coverage | Pending |
+| CARR-08 | Phase 8: Full Carrier Coverage | Pending |
+| CARR-09 | Phase 6: Parallel Execution and P0 Carriers | Pending |
 
 **Coverage:**
-- v1 requirements: 46 total
-- Mapped to phases: 0
-- Unmapped: 46
+- v1 requirements: 58 total
+- Mapped to phases: 58
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-23*
-*Last updated: 2026-02-23 after user adjustments — added INTAKE-08/09, ORCH-11/12, COMP-11/12/13, INFRA-07/08, CARR-09, updated CARR-01-08 with URLs, clarified COMP-07*
+*Last updated: 2026-02-23 -- traceability table populated with phase assignments for all 58 v1 requirements*

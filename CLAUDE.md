@@ -9,15 +9,15 @@ Agentic commercial insurance quoting engine — orchestrates TinyFish Web Agents
 
 ## Tech Stack
 
-Next.js 14 (App Router) · TypeScript · Tailwind CSS + shadcn/ui · TinyFish API · MongoDB Atlas · Vercel · SSE
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 + shadcn/ui · TinyFish API · MongoDB Atlas · Vercel · SSE
 
 ## Key Conventions
 
 ### Architecture
 - Monorepo: frontend, API routes, and business logic all in `src/`
 - API routes at `src/app/api/` — REST endpoints for quote management
-- SSE streaming route uses **Edge Runtime** to avoid Vercel's serverless timeout
-- Parallel carrier execution via fire-and-forget `Promise.all`
+- SSE streaming route uses **Node.js runtime** with `maxDuration=300` + Vercel Fluid Compute (NOT Edge Runtime — incompatible with MongoDB driver)
+- Parallel carrier execution via `Promise.all` wrapped in `waitUntil()` from `@vercel/functions`
 
 ### Goal Templates (`src/lib/tinyfish/goals/`)
 - One file per carrier (e.g., `hartford.ts`, `hiscox.ts`)

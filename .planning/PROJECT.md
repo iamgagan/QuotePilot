@@ -54,9 +54,9 @@ A small business owner enters their info once and watches real insurance quotes 
 
 ## Constraints
 
-- **Tech stack:** Next.js 14 (App Router), TypeScript, Tailwind CSS + shadcn/ui, TinyFish API, MongoDB Atlas, Vercel — decided and documented in SPEC.md
+- **Tech stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS v4 + shadcn/ui, TinyFish API, MongoDB Atlas, Vercel — decided and documented in SPEC.md
 - **Budget:** $0/month infrastructure. 17,500 TinyFish credits total (7,900 for dev, 9,600 reserve)
-- **Hosting:** Vercel free tier — SSE routes must use Edge Runtime to avoid 10-second serverless timeout
+- **Hosting:** Vercel free tier — SSE routes use Node.js runtime with maxDuration=300 + Fluid Compute (NOT Edge Runtime — incompatible with MongoDB driver)
 - **No auth:** Phase 1 is single-user anonymous. Data model includes userId field (null) for future auth support
 - **Carriers:** 8 public quote pages. P0: Hartford, Hiscox, biBerk. P1: Next Insurance, Thimble, Simply Business. P2: Progressive, CoverWallet
 
@@ -69,7 +69,7 @@ A small business owner enters their info once and watches real insurance quotes 
 | TinyFish over Puppeteer/Playwright | TinyFish handles proxies, CAPTCHAs, stealth, browser infra — we just send goals | — Pending |
 | MongoDB over PostgreSQL | Carrier responses are unpredictable JSON — schemaless storage avoids migration pain | — Pending |
 | SSE over WebSocket | One-way streaming is sufficient, works with Edge Runtime, no socket server needed | — Pending |
-| Edge Runtime for SSE route | Bypasses Vercel's 10-second serverless timeout on Hobby plan | — Pending |
+| Node.js runtime + Fluid Compute for SSE route | Edge Runtime incompatible with MongoDB driver; Fluid Compute provides 300s duration on Hobby plan | — Pending |
 | No auth in Phase 1 | Avoid premature complexity; demo doesn't need user accounts | — Pending |
 | Embedded CarrierResults in QuoteRun | Always accessed together; avoids joins in MongoDB | — Pending |
 
