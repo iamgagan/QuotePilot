@@ -72,7 +72,7 @@ Plans:
 
 Plans:
 - [x] 03-01-PLAN.md — Install deps, Zod schema, constants, WizardShell + Stepper + page route with slide transitions
-- [ ] 03-02-PLAN.md — Steps 1-2: business basics (name, industry combobox, ZIP auto-fill, entity type) and business details (revenue formatting, employees, years, claims)
+- [x] 03-02-PLAN.md — Steps 1-2: business basics (name, industry combobox, ZIP auto-fill, entity type) and business details (revenue formatting, employees, years, claims)
 - [ ] 03-03-PLAN.md — Steps 3-4: coverage type toggle cards, carrier picker grid with difficulty badges + Select All/Deselect All, demo prefill, end-to-end verification checkpoint
 
 ### Phase 4: Single Carrier Pipeline
@@ -191,8 +191,8 @@ Note: Phases 2 and 3 can execute in parallel (independent dependencies on Phase 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete    | 2026-02-24 |
-| 2. TinyFish Integration and Safety Rails | 2/4 | Complete    | 2026-02-24 |
-| 3. Intake Wizard | 0/3 | Not started | - |
+| 2. TinyFish Integration and Safety Rails | 4/4 | Complete    | 2026-02-24 |
+| 3. Intake Wizard | 2/3 | In Progress | - |
 | 4. Single Carrier Pipeline | 0/3 | Not started | - |
 | 5. Real-Time Dashboard | 0/3 | Not started | - |
 | 6. Parallel Execution and P0 Carriers | 0/3 | Not started | - |

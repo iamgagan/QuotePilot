@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 3 of 9 (First Carrier, First Quote) -- IN PROGRESS
-Plan: 1 of N in Phase 3 -- Plan 01 complete (wizard shell, schema, constants)
-Status: Phase 3 Plan 01 COMPLETE -- Zod schema + constants (01), step components + WizardShell + /quote/new route (01). Plans 02/03 next (step implementations).
-Last activity: 2026-02-24 -- Completed Phase 3 Plan 01 (wizard framework, Zod schema, 4 constants files, WizardShell + WizardStepper + /quote/new)
+Plan: 2 of N in Phase 3 -- Plan 02 complete (Step1Basics + IndustryCombobox + Step2Details)
+Status: Phase 3 Plan 02 COMPLETE -- Step1 (name/industry/entity/ZIP/state with auto-fill) + Step2 (revenue/employees/years/claims). Plan 03 next (Step3Coverage + Step4Carriers).
+Last activity: 2026-02-24 -- Completed Phase 3 Plan 02 (IndustryCombobox, Step1Basics with ZIP-to-state, Step2Details with revenue formatting)
 
-Progress: [███░░░░░░░] 24%
+Progress: [████░░░░░░] 27%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
+- Total plans completed: 7
 - Average duration: 4 min
-- Total execution time: 0.40 hours
+- Total execution time: 0.45 hours
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [███░░░░░░░] 24%
 |-------|-------|-------|----------|
 | 01-foundation | 3/3 | ~8 min | ~3 min |
 | 02-tinyfish-integration | 4/4 | ~20 min | ~5 min |
-| 03-intake-wizard | 1/N | ~5 min | ~5 min |
+| 03-intake-wizard | 2/N | ~8 min | ~4 min |
 
 **Recent Trend:**
-- Last 5 plans: 8 min, 3 min, 6 min, 3 min, 5 min
+- Last 5 plans: 3 min, 6 min, 3 min, 5 min, 3 min
 - Trend: TDD plans take ~2-3x longer due to red-green cycle; non-TDD plans 2-6 min
 
 *Updated after each plan completion*
@@ -70,6 +70,9 @@ Recent decisions affecting current work:
 - [03-01]: @hookform/resolvers/zod import path (not /zod/v4) -- targets Zod v3 explicitly; avoids version detection ambiguity in resolvers v5
 - [03-01]: Static CARRIER_META constant for Phase 3 carrier picker -- avoids DB roundtrip; Phase 4+ switches to GET /api/carriers when API routes are live
 - [03-01]: Placeholder step components accept control+errors props -- WizardShell compiles now, Plans 02/03 replace bodies without changing the interface
+- [03-02]: Dynamic import zipcodes-us inside ZIP onBlur handler -- avoids bundling large ZIP dataset at page load; find()+stateCode (not lookup()+state as plan said)
+- [03-02]: useFormContext() for setValue in step components -- no prop drilling needed; available because WizardShell uses <Form> which is FormProvider
+- [03-02]: RevenueField extracted as named component -- useState/useEffect inside FormField render callback works but extraction makes hooks intent clearer
 
 ### Pending Todos
 
@@ -87,5 +90,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 3 Plan 01 -- Zod schema (businessProfileSchema + STEP_FIELDS), 4 constants files (industries/mario-prefill/carrier-meta), WizardShell + WizardStepper + /quote/new route, placeholder step components. react-hook-form + @hookform/resolvers + zipcodes-us installed; shadcn form/input/select/label/popover/command/checkbox added. Build passes. Next: Phase 3 Plan 02 (Step1Basics + Step2Details implementations).
+Stopped at: Completed Phase 3 Plan 02 -- IndustryCombobox (shadcn Popover+Command), Step1Basics (5 fields with ZIP-to-state auto-fill via zipcodes-us find()), Step2Details (revenue $X,XXX formatting, employees, years, claims checkbox). Build passes. Next: Phase 3 Plan 03 (Step3Coverage + Step4Carriers implementations).
 Resume file: None
