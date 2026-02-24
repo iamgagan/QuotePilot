@@ -36,7 +36,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Next.js 16 project scaffolding with Tailwind v4 upgrade and shadcn/ui initialization
+- [x] 01-01-PLAN.md — Next.js 16 project scaffolding with Tailwind v4 upgrade and shadcn/ui initialization
 - [ ] 01-02-PLAN.md — TypeScript interfaces (all domain types with nullable numerics) and MongoDB connection singleton
 - [ ] 01-03-PLAN.md — Centralized environment configuration, .env files, and landing page shell
 
@@ -190,7 +190,7 @@ Note: Phases 2 and 3 can execute in parallel (independent dependencies on Phase 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/3 | Not started | - |
+| 1. Foundation | 1/3 | In progress | - |
 | 2. TinyFish Integration and Safety Rails | 0/4 | Not started | - |
 | 3. Intake Wizard | 0/3 | Not started | - |
 | 4. Single Carrier Pipeline | 0/3 | Not started | - |
