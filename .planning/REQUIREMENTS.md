@@ -183,7 +183,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CARR-06 | Phase 8: Full Carrier Coverage | Pending |
 | CARR-07 | Phase 8: Full Carrier Coverage | Pending |
 | CARR-08 | Phase 8: Full Carrier Coverage | Pending |
-| CARR-09 | Phase 6: Parallel Execution and P0 Carriers | Pending |
+| CARR-09 | Phase 6 + Phase 8: Playground validation gate | Pending |
 
 **Coverage:**
 - v1 requirements: 58 total

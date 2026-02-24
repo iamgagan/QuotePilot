@@ -56,6 +56,7 @@ Plans:
 - [ ] 02-01: TinyFish client wrapper with run() and runSSE() methods, mock mode interceptor
 - [ ] 02-02: Credit tracking system -- creditLog collection, pre-flight gate, budget calculation
 - [ ] 02-03: Hartford goal template development and Playground validation
+- [ ] 02-04: Carrier registry and field-map scaffold -- empty field map stubs for all 8 carriers
 
 ### Phase 3: Intake Wizard
 **Goal**: Users can enter their business information through a guided 4-step wizard that validates input and lets them select carriers
@@ -70,7 +71,7 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 03-01: Wizard shell with react-hook-form, step navigation, and Zod v4 validation schemas
+- [ ] 03-01: Wizard shell with react-hook-form, step navigation, and Zod v3 validation schemas
 - [ ] 03-02: Steps 1-2 -- business basics (name, industry, ZIP, entity type) and business details (revenue, employees, years, claims)
 - [ ] 03-03: Steps 3-4 -- coverage type selection, carrier picker with Select All/Deselect All, difficulty metadata, demo prefill
 
@@ -100,6 +101,7 @@ Plans:
   2. StreamingTimeline shows a real-time event log with timestamps as agent events arrive via SSE
   3. The dashboard shows a clear "all agents complete" signal (visual indicator + text) when the quote run finishes
   4. Per-carrier elapsed time is visible on the dashboard during and after the run
+  5. If SSE connection drops and reconnects, the useQuoteStream hook re-syncs from current MongoDB state without duplicating events
 **Plans**: TBD
 
 Plans:
@@ -145,12 +147,13 @@ Plans:
 ### Phase 8: Full Carrier Coverage
 **Goal**: All 8 carriers have working goal templates and field maps, expanding QuotePilot from 3-carrier to full 8-carrier comparison
 **Depends on**: Phase 7
-**Requirements**: INFRA-04, CARR-04, CARR-05, CARR-06, CARR-07, CARR-08
+**Requirements**: INFRA-04, CARR-04, CARR-05, CARR-06, CARR-07, CARR-08, CARR-09
 **Success Criteria** (what must be TRUE):
   1. Next Insurance, Thimble, and Simply Business (P1) goal templates produce valid quote extractions in TinyFish Playground with Mario's Pizza test data
-  2. Progressive and CoverWallet (P2) goal templates produce valid quote extractions in TinyFish Playground with Mario's Pizza test data
+  2. Progressive and CoverWallet (P2) goal templates produce valid quote extractions in TinyFish Playground with Mario's Pizza test data. **Fallback: If a P2 carrier fails Playground validation after 3 attempts, it is removed from the carrier picker and marked as "Coming Soon" — this is not a phase blocker.**
   3. A full 8-carrier quote run completes with the majority of carriers returning normalized quotes displayed in the ComparisonMatrix
   4. Each new carrier has a corresponding field map entry in the normalizer that correctly maps its response format
+  5. All goal templates used in live API calls have been validated in TinyFish Playground first (Playground validation gate per CARR-09)
 **Plans**: TBD
 
 Plans:
@@ -175,6 +178,8 @@ Plans:
 - [ ] 09-02: Quote history and shareable URLs -- landing page recent runs, /quote/[id] public access
 - [ ] 09-03: Credit display, coverage gap detector, and rate limiting
 - [ ] 09-04: Mobile responsive polish and demo-day verification
+- [ ] 09-05: Deploy to Vercel production with custom domain and environment variables
+- [ ] 09-06: Record 90-second demo video with Mario's Pizza -- 8 agents firing, comparison building live -- for X post and accelerator application
 
 ## Progress
 
@@ -186,11 +191,11 @@ Note: Phases 2 and 3 can execute in parallel (independent dependencies on Phase 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 0/3 | Not started | - |
-| 2. TinyFish Integration and Safety Rails | 0/3 | Not started | - |
+| 2. TinyFish Integration and Safety Rails | 0/4 | Not started | - |
 | 3. Intake Wizard | 0/3 | Not started | - |
 | 4. Single Carrier Pipeline | 0/3 | Not started | - |
 | 5. Real-Time Dashboard | 0/3 | Not started | - |
 | 6. Parallel Execution and P0 Carriers | 0/3 | Not started | - |
 | 7. Comparison Engine | 0/4 | Not started | - |
 | 8. Full Carrier Coverage | 0/3 | Not started | - |
-| 9. Demo Polish and Monitoring | 0/4 | Not started | - |
+| 9. Demo Polish and Monitoring | 0/6 | Not started | - |
