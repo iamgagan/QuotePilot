@@ -53,9 +53,9 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — TinyFish client wrapper with run()/runSSE(), SSE stream parser, mock mode with fixtures and delay
+- [x] 02-01-PLAN.md — TinyFish client wrapper with run()/runSSE(), SSE stream parser, mock mode with fixtures and delay
 - [x] 02-02-PLAN.md — Credit tracking TDD: logCredit, getCreditSummary, checkPreflightBudget with unit tests
-- [ ] 02-03-PLAN.md — Carrier registry with auto-seed, Hartford goal template, Hartford normalizer, and stubs for 7 carriers
+- [x] 02-03-PLAN.md — Carrier registry with auto-seed, Hartford goal template, Hartford normalizer, and stubs for 7 carriers
 - [ ] 02-04-PLAN.md — Integration verification, env file updates, and Hartford Playground validation checkpoint
 
 ### Phase 3: Intake Wizard

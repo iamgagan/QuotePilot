@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 2 of 9 (TinyFish Integration and Safety Rails) -- IN PROGRESS
-Plan: 2 of 4 in Phase 2 -- plans 01 + 02 complete
-Status: Phase 2 in progress -- TinyFish client + SSE parser + mock fixtures complete (01), credit tracking TDD complete (02), awaiting carrier registry (03) + Hartford goal template (04)
-Last activity: 2026-02-24 -- Completed Phase 2 Plan 01 (TinyFish client wrapper, SSE stream parser, 8-carrier mock fixtures)
+Plan: 3 of 4 in Phase 2 -- plans 01 + 02 + 03 complete
+Status: Phase 2 in progress -- TinyFish client + SSE parser + mock fixtures complete (01), credit tracking TDD complete (02), carrier registry + Hartford goal template + normalizers complete (03), awaiting Phase 2 Plan 04
+Last activity: 2026-02-24 -- Completed Phase 2 Plan 03 (carrier registry, Hartford goal template, Hartford normalizer, 7-carrier stubs)
 
-Progress: [█░░░░░░░░░] 15%
+Progress: [██░░░░░░░░] 18%
 
 ## Performance Metrics
 
@@ -28,11 +28,11 @@ Progress: [█░░░░░░░░░] 15%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 3/3 | ~8 min | ~3 min |
-| 02-tinyfish-integration | 2/4 | ~11 min | ~6 min |
+| 02-tinyfish-integration | 3/4 | ~17 min | ~6 min |
 
 **Recent Trend:**
-- Last 5 plans: 2 min, 2 min, 8 min, 3 min
-- Trend: TDD plans take ~2-3x longer due to red-green cycle; non-TDD plans 2-4 min
+- Last 5 plans: 2 min, 2 min, 8 min, 3 min, 6 min
+- Trend: TDD plans take ~2-3x longer due to red-green cycle; non-TDD plans 2-6 min
 
 *Updated after each plan completion*
 
@@ -62,6 +62,8 @@ Recent decisions affecting current work:
 - [02-01]: TinyFishClient constructor takes mockMode flag (not reading env.ts at import) -- avoids server crash on startup when TINYFISH_API_KEY not set
 - [02-01]: carrierId optional field on TinyFishRequest (not URL-parsed) -- mock uses it for fixture lookup, live path ignores it
 - [02-01]: getCollection<T> constraint fixed from Record<string,unknown> to Record<string,any> -- matches MongoDB driver's own Document type; CreditLogEntry+ObjectId now compiles
+- [02-03]: Carrier interface defined in seed.ts and re-exported from registry.ts -- avoids types/index.ts bloat for carrier-specific metadata that evolves in Phase 7+
+- [02-03]: extractNumber() strips currency symbols/commas before parseFloat -- handles TinyFish returning '$1,000' strings as well as bare numbers
 
 ### Pending Todos
 
@@ -79,5 +81,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 2 Plan 01 -- TinyFishClient (src/lib/tinyfish/client.ts), SSE stream parser (stream-parser.ts), 8-carrier mock fixtures (mock/fixtures.ts), delay helper (mock/delay.ts). npm run build passes. Phase 2 Plan 01 COMPLETE. Next: Phase 2 Plan 03 (carrier registry) or Plan 04 (Hartford goal template).
+Stopped at: Completed Phase 2 Plan 03 -- Carrier registry with auto-seed (src/lib/carriers/registry.ts + seed.ts), Hartford goal template (src/lib/tinyfish/goals/hartford.ts), goal builder registry with 7 stubs (goals/index.ts), Hartford normalizer with defensive extractNumber() (src/lib/carriers/normalizers/hartford.ts), normalizer dispatcher with 7 stubs (normalizers/index.ts). npm run build passes. Phase 2 Plan 03 COMPLETE. Next: Phase 2 Plan 04.
 Resume file: None
