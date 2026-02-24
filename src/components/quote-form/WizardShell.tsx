@@ -12,9 +12,10 @@
 // Phase 4 wires onSubmit to POST /api/quote — currently logs to console.
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles, Loader2 } from "lucide-react";
 
 import { businessProfileSchema, STEP_FIELDS } from "@/lib/validators/intake";
 import type { BusinessProfileFormData } from "@/lib/validators/intake";
@@ -42,8 +43,10 @@ const TOTAL_STEPS = 4;
 const STEP_COMPONENTS = [Step1Basics, Step2Details, Step3Coverage, Step4Carriers];
 
 export function WizardShell() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<BusinessProfileFormData>({
     resolver: zodResolver(businessProfileSchema),
@@ -87,9 +90,35 @@ export function WizardShell() {
     setStep((s) => s - 1);
   };
 
-  // Phase 4: replace console.log with POST /api/quote
-  const onSubmit = (data: BusinessProfileFormData) => {
-    console.log("Submit:", data);
+  // POST /api/quote — dispatches Hartford agent in background, navigates to results page
+  const onSubmit = async (data: BusinessProfileFormData) => {
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          business: {
+            name: data.name,
+            industry: data.industry,
+            entityType: data.entityType,
+            zip: data.zip,
+            state: data.state,
+            annualRevenue: data.annualRevenue,
+            employeeCount: data.employeeCount,
+            yearsInBusiness: data.yearsInBusiness,
+            hasClaimsHistory: data.hasClaimsHistory,
+            coverageTypes: data.coverageTypes,
+          },
+          carriers: data.selectedCarriers,
+        }),
+      });
+      const json = await response.json();
+      router.push(`/quote/${json.quoteRunId}`);
+    } catch {
+      // Let user retry — do not navigate on error
+      setIsSubmitting(false);
+    }
   };
 
   // Demo prefill: reset entire form to Mario's Pizza LLC test data.
@@ -181,9 +210,18 @@ export function WizardShell() {
 
               {/* Next / Get Quotes button */}
               {isLastStep ? (
-                <Button type="submit" className="gap-1.5">
-                  Get Quotes
-                  <ChevronRight className="h-4 w-4" />
+                <Button type="submit" className="gap-1.5" disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Getting Quotes...
+                    </>
+                  ) : (
+                    <>
+                      Get Quotes
+                      <ChevronRight className="h-4 w-4" />
+                    </>
+                  )}
                 </Button>
               ) : (
                 <Button type="button" onClick={handleNext} className="gap-1.5">
