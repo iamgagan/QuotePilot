@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 4 of 9 (Single Carrier Pipeline) -- IN PROGRESS
-Plan: 2 of N in Phase 4 -- Plan 02 complete (SSE stream route + useQuoteStream hook)
-Status: Phase 4 Plan 02 COMPLETE -- SSE streaming infrastructure built. /api/quote/[id]/stream route with Node.js runtime, MongoDB polling loop, typed named events. useQuoteStream hook with EventSource subscription, typed state, page-refresh hydration. Phase 4 Plan 03 next (results page).
-Last activity: 2026-02-24 -- Completed Phase 4 Plan 02 (SSE route + useQuoteStream hook)
+Plan: 2 of N in Phase 4 -- Plans 01 + 02 complete (API routes + SSE streaming)
+Status: Phase 4 Plans 01 + 02 COMPLETE -- POST /api/quote (after() background dispatch), GET /api/quote/[id], WizardShell submission wiring, SSE stream route, useQuoteStream hook all done. Phase 4 Plan 03 next (results page).
+Last activity: 2026-02-24 -- Completed Phase 4 Plan 01 (POST /api/quote + GET /api/quote/[id] + WizardShell submission)
 
 Progress: [█████░░░░░] 33%
 
@@ -30,7 +30,7 @@ Progress: [█████░░░░░] 33%
 | 01-foundation | 3/3 | ~8 min | ~3 min |
 | 02-tinyfish-integration | 4/4 | ~20 min | ~5 min |
 | 03-intake-wizard | 3/N | ~13 min | ~4 min |
-| 04-single-carrier-pipeline | 2/N | ~14 min | ~7 min |
+| 04-single-carrier-pipeline | 2/N | ~17 min | ~8 min |
 
 **Recent Trend:**
 - Last 5 plans: 6 min, 3 min, 5 min, 7 min, 7 min
@@ -82,6 +82,10 @@ Recent decisions affecting current work:
 - [04-02]: EventSource error guard (me.data check) -- connection-level errors fire same event with no data; must guard before JSON.parse
 - [04-02]: QuoteRunClientData local type in useQuoteStream -- QuoteRun has ObjectId/Date fields unsafe for Server→Client JSON serialization; explicit serialized type avoids type errors
 - [04-02]: isComplete in useEffect deps -- skips SSE subscription entirely for already-completed runs on page refresh
+- [04-01]: after() from next/server used (not waitUntil from @vercel/functions) -- idiomatic for App Router; both work, after() is native Next.js 15+ pattern
+- [04-01]: Phase 4 filters selectedCarriers to only 'hartford' in POST route -- other carriers dropped until Phase 5/6 wires their agents
+- [04-01]: 1s sleep inserted before extracting transition in after() -- gives UI time to observe extracting state in mock mode without it being skipped
+- [04-01]: CARRIER_NAMES inline lookup in route.ts -- avoids premature registry abstraction; Phase 6 switches to registry lookup
 
 ### Pending Todos
 
@@ -99,5 +103,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed Phase 4 Plan 02 -- SSE stream route (Node.js runtime, MongoDB polling every 1.5s, keepalive, typed named events: status/quote/error/complete) and useQuoteStream React hook (EventSource, all 4 event types, initialRun hydration, cleanup on unmount). Both files pass TypeScript and npm run build. STRM-01, STRM-02, STRM-03 satisfied. Next: Phase 4 Plan 03 (results page consuming useQuoteStream).
+Stopped at: Completed Phase 4 Plan 01 (executed after Plan 02) -- POST /api/quote with after() background Hartford dispatch (maxDuration=300, queued->running->extracting->completed transitions, normalizeHartford, logCredit), GET /api/quote/[id] with async params, WizardShell submission wired to fetch+redirect with Loader2 spinner. TypeScript: zero errors. npm run build: clean. Plans 01+02 now complete. Next: Phase 4 Plan 03 (results page).
 Resume file: None
