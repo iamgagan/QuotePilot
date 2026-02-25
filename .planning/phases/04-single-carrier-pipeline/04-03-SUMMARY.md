@@ -57,20 +57,20 @@ requirements-completed:
   - STRM-04
 
 # Metrics
-duration: 3min
+duration: ~5min
 completed: 2026-02-24
 ---
 
 # Phase 4 Plan 03: Results Page — Status Card, Quote Card, SSE Dashboard
 
-**Results page at /quote/[id] with live CarrierStatusCard progression (queued/running/extracting/completed), QuoteResultCard reveal on completion, collapsible business summary, and error/retry flow — all wired to SSE via useQuoteStream**
+**Results page at /quote/[id] with live CarrierStatusCard progression (queued/running/extracting/completed), QuoteResultCard reveal on completion, collapsible business summary, and error/retry flow — all wired to SSE via useQuoteStream — end-to-end verified by user**
 
 ## Performance
 
-- **Duration:** ~3 min (Tasks 1+2 only — Task 3 is human checkpoint)
+- **Duration:** ~5 min (Tasks 1+2 code; Task 3 = human-verify checkpoint)
 - **Started:** 2026-02-24T23:31:24Z
-- **Completed:** 2026-02-24T23:34:22Z
-- **Tasks completed:** 2 of 3 (Task 3 = human-verify checkpoint)
+- **Completed:** 2026-02-24
+- **Tasks completed:** 3 of 3
 - **Files created:** 4
 
 ## Accomplishments
@@ -79,6 +79,7 @@ completed: 2026-02-24
 - QuoteResultCard shows big monthly premium (falling back to annual), per-occurrence/aggregate/deductible in a 3-column grid, included coverages as badges, carrier logo placeholder, and credit usage footer — all null-safe
 - QuoteResultsView subscribes to useQuoteStream for live SSE updates, collapsible business summary header, renders a CarrierStatusCard per carrier (Hartford only in Phase 4), Retry handler posts to /api/quote and navigates to new run
 - /quote/[id] server page fetches QuoteRun from MongoDB with ObjectId validation, serializes via JSON.parse/JSON.stringify, passes to QuoteResultsView; force-dynamic prevents stale caching
+- End-to-end pipeline verified by user: form submission → API → background Hartford agent → SSE streaming → live status card progression → quote result reveal on completion → page refresh shows final state immediately
 
 ## Task Commits
 
@@ -86,7 +87,7 @@ Each task was committed atomically:
 
 1. **Task 1: CarrierStatusCard and QuoteResultCard components** - `1ef0f7a` (feat)
 2. **Task 2: QuoteResultsView client component and /quote/[id] server page** - `4085c41` (feat)
-3. **Task 3: End-to-end pipeline verification** — CHECKPOINT (human-verify pending)
+3. **Task 3: End-to-end pipeline verification** — Human checkpoint, user approved
 
 ## Files Created/Modified
 
@@ -114,18 +115,18 @@ None — plan executed exactly as written. TypeScript check: zero errors. npm ru
 
 ## User Setup Required
 
-None — no new external service configuration required. TINYFISH_MOCK_MODE=true should be set in .env.local (established in Phase 2) before running the end-to-end verification checkpoint.
+None — no new external service configuration required. TINYFISH_MOCK_MODE=true should be set in .env.local (established in Phase 2) before running the end-to-end verification.
 
 ## Next Phase Readiness
 
 - All 4 planned files created and compiling cleanly
 - Results page at /quote/[id] renders server-fetched state immediately + SSE updates live
-- Phase 4 plan 03 is at the human-verify checkpoint — user must run the dev server and walk through the full flow (form → submit → results page → live status → quote card reveal → refresh → retry)
-- After checkpoint passes, Phase 4 is complete and Phase 5 (parallel carriers) can begin
+- End-to-end single-carrier pipeline fully verified by user
+- Phase 4 is complete — Phase 5 (parallel carriers: Hartford + Hiscox + biBerk) can begin
 
 ---
 *Phase: 04-single-carrier-pipeline*
-*Completed: 2026-02-24 (Tasks 1+2; Task 3 = checkpoint pending)*
+*Completed: 2026-02-24*
 
 ## Self-Check: PASSED
 
@@ -135,4 +136,5 @@ None — no new external service configuration required. TINYFISH_MOCK_MODE=true
 - `src/app/quote/[id]/page.tsx` — FOUND
 - Commit `1ef0f7a` (Task 1) — FOUND
 - Commit `4085c41` (Task 2) — FOUND
+- Task 3 — Human-verify checkpoint, user approved
 - `.planning/phases/04-single-carrier-pipeline/04-03-SUMMARY.md` — FOUND
