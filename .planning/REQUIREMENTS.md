@@ -81,7 +81,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **CARR-06**: Simply Business (P1) goal template -- simplybusiness.com -- tested and producing valid quotes
 - [ ] **CARR-07**: Progressive (P2) goal template -- progressivecommercial.com -- tested and producing valid quotes
 - [ ] **CARR-08**: CoverWallet (P2) goal template -- coverwallet.com -- tested and producing valid quotes
-- [ ] **CARR-09**: Every goal template must be validated in TinyFish Playground before Phase 3 execution -- no exceptions
+- [x] **CARR-09**: Every goal template must be validated in TinyFish Playground before Phase 3 execution -- no exceptions
 
 ## v2 Requirements
 
@@ -183,7 +183,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CARR-06 | Phase 8: Full Carrier Coverage | Pending |
 | CARR-07 | Phase 8: Full Carrier Coverage | Pending |
 | CARR-08 | Phase 8: Full Carrier Coverage | Pending |
-| CARR-09 | Phase 6 + Phase 8: Playground validation gate | Pending |
+| CARR-09 | Phase 6 + Phase 8: Playground validation gate | Complete |
 
 **Coverage:**
 - v1 requirements: 58 total

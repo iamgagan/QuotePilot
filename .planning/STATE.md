@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: unknown
-last_updated: "2026-02-25T21:00:00.000Z"
+status: in-progress
+last_updated: "2026-02-25T21:15:00.000Z"
 progress:
   total_phases: 6
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 19
-  completed_plans: 18
+  completed_plans: 19
 ---
 
 # Project State
@@ -22,12 +22,12 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 ## Current Position
 
-Phase: 6 of 9 (Parallel Execution and P0 Carriers) -- In Progress
-Plan: 3 of 3 in Phase 6 -- 06-01 complete (parallel fan-out, withRetry, staggered mock delays, SSE retryCount)
-Status: 06-01 COMPLETE -- Refactored POST /api/quote to Promise.allSettled parallel fan-out with withRetry (3 retries, 2s/4s/8s backoff); 6 withRetry unit tests pass; staggered mock delays; SSE retryCount propagation. 06-01 and 06-02 both complete.
-Last activity: 2026-02-25 -- Completed Phase 6 Plan 01
+Phase: 6 of 9 (Parallel Execution and P0 Carriers) -- COMPLETE
+Plan: 3 of 3 in Phase 6 -- ALL COMPLETE
+Status: 06-03 COMPLETE -- 8-slot 2x4 carrier grid (3 active P0 + 5 Coming Soon), amber retry count badges, fade-in/slide-up card animations, retryCounts SSE state flow. Human-verified 3-carrier parallel mock demo. All 3 plans in Phase 6 complete.
+Last activity: 2026-02-25 -- Completed Phase 6 Plan 03 (06-03)
 
-Progress: [████████░░] 55%
+Progress: [█████████░] 65%
 
 ## Performance Metrics
 
@@ -45,7 +45,7 @@ Progress: [████████░░] 55%
 | 03-intake-wizard | 3/N | ~13 min | ~4 min |
 | 04-single-carrier-pipeline | 3/3 | ~25 min | ~8 min |
 | 05-real-time-dashboard | 3/3 | ~17 min | ~6 min |
-| 06-parallel-execution-and-p0-carriers | 2/3 | ~13 min | ~6 min |
+| 06-parallel-execution-and-p0-carriers | 3/3 | ~23 min | ~8 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min, 5 min, 7 min, 5 min, 3 min
@@ -121,6 +121,9 @@ Recent decisions affecting current work:
 - [06-01]: withRetry jitterFraction=0 in unit tests -- eliminates non-determinism in backoff delay assertions
 - [06-01]: promise.catch() early attachment in fake-timer tests -- prevents Node.js PromiseRejectionHandledWarning from vitest detecting rejections before catch block runs
 - [06-01]: Top-level QuoteRun status computed ONCE after Promise.allSettled -- eliminates last-write-wins race between concurrent carrier completions
+- [06-03]: constants.ts extracted from seed.ts for carrier data used in client components -- seed.ts chains into mongodb.ts which imports child_process; pure constants.ts has no server deps and is safe to import from client components
+- [06-03]: ComingSoonCell kept inline in AgentStatusGrid (not a separate file) -- simple placeholder used in one location only; no reuse anticipated
+- [06-03]: gridCarriers built as merged array (active first, Coming Soon appended) -- preserves initialRun.carrierResults order; Coming Soon appended from registry order
 
 ### Pending Todos
 
@@ -138,5 +141,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-25
-Stopped at: Completed 06-01-PLAN.md — Parallel fan-out refactored in POST /api/quote: Promise.allSettled, withRetry (3 retries, 2s/4s/8s), staggered mock delays (Hartford 2s/Hiscox 4s/biBerk 6s), SSE retryCount propagation. 6 withRetry unit tests pass (41 total). 06-01 and 06-02 both complete. Ready for 06-03 (dashboard retry badge + parallel verification).
+Stopped at: Completed 06-03-PLAN.md — Phase 6 fully complete. 8-slot 2x4 grid (3 active P0 + 5 Coming Soon), amber retry badges, fade-in/slide-up card animations, retryCounts SSE plumbing, constants.ts extraction. Human-verified 3-carrier parallel mock demo. Ready for Phase 7 (Comparison Engine).
 Resume file: None
