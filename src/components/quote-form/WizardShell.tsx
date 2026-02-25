@@ -91,8 +91,11 @@ export function WizardShell() {
   };
 
   // POST /api/quote — dispatches Hartford agent in background, navigates to results page
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const onSubmit = async (data: BusinessProfileFormData) => {
     setIsSubmitting(true);
+    setSubmitError(null);
     try {
       const response = await fetch("/api/quote", {
         method: "POST",
@@ -114,9 +117,14 @@ export function WizardShell() {
         }),
       });
       const json = await response.json();
+      if (!response.ok) {
+        setSubmitError(json.error ?? "Failed to create quote request");
+        setIsSubmitting(false);
+        return;
+      }
       router.push(`/quote/${json.quoteRunId}`);
     } catch {
-      // Let user retry — do not navigate on error
+      setSubmitError("Network error — please check your connection and try again");
       setIsSubmitting(false);
     }
   };
@@ -189,6 +197,13 @@ export function WizardShell() {
                 </div>
               ))}
             </CardContent>
+
+            {/* Submit error banner */}
+            {submitError && (
+              <div className="mx-6 mb-2 rounded-md border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                {submitError}
+              </div>
+            )}
 
             {/* Footer navigation */}
             <CardFooter className="flex justify-between gap-4 px-6 pt-4 pb-6">
