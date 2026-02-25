@@ -1,13 +1,21 @@
 /**
  * POST /api/quote — Core orchestration endpoint for the QuotePilot pipeline.
  *
- * Creates a QuoteRun document in MongoDB and dispatches the Hartford TinyFish
- * agent in the background via after(). Returns 201 with quoteRunId immediately
- * so the client can navigate to the results page without waiting for agent completion.
+ * Creates a QuoteRun document in MongoDB and dispatches all selected carriers
+ * in parallel via after() + Promise.allSettled. Returns 201 immediately with
+ * quoteRunId so the client can navigate to /quote/[id] while agents run.
+ *
+ * Carrier execution pattern (per carrier):
+ *   queued → running → [extracting] → completed | failed
+ *
+ * Retry policy: up to 3 retries with exponential backoff (2s, 4s, 8s ± 25% jitter).
+ * Timeout: carriers exceeding maxDuration are terminated by Vercel.
+ * Top-level QuoteRun status is computed ONCE after all carriers settle (not per-carrier
+ * writes) to avoid last-write-wins race conditions with Promise.allSettled.
  *
  * CRITICAL: maxDuration=300 is required for after() to work on Vercel.
- * after() inherits the route's maxDuration. Without it, the background Hartford
- * agent (60-300s) is killed by the default 10s serverless timeout.
+ * after() inherits the route's maxDuration. Without it, background agents
+ * (60-300s) are killed by the default 10s serverless timeout.
  *
  * Runtime: Node.js (NOT Edge) — MongoDB driver requires Node.js runtime.
  */
@@ -17,7 +25,9 @@ import { ObjectId } from "mongodb";
 import { getCollection } from "@/lib/db/mongodb";
 import { TinyFishClient } from "@/lib/tinyfish/client";
 import { buildGoal } from "@/lib/tinyfish/goals";
-import { normalizeHartford } from "@/lib/carriers/normalizers/hartford";
+import { normalize } from "@/lib/carriers/normalizers";
+import { getCarrierById } from "@/lib/carriers/registry";
+import { withRetry } from "@/lib/retry";
 import {
   logCredit,
   checkPreflightBudget,
@@ -27,14 +37,132 @@ import type { QuoteRun, CarrierResult, BusinessProfile } from "@/types";
 
 export const maxDuration = 300;
 
-// Carrier display name lookup — Phase 6 switches to registry lookup
-const CARRIER_NAMES: Record<string, string> = {
-  hartford: "The Hartford",
-};
+/**
+ * Runs a single carrier agent with retry logic and updates MongoDB at each transition.
+ *
+ * Status lifecycle: queued → running → extracting → completed | failed
+ * Retries up to maxRetries times on failure; each retry increments retryCount in DB.
+ * On exhaustion, marks carrier as "failed" with the error message.
+ *
+ * @param carrierId - The carrier ID (e.g., "hartford", "hiscox", "biberk")
+ * @param quoteRunId - MongoDB ObjectId of the parent QuoteRun document
+ * @param business - BusinessProfile to pass to the goal template builder
+ * @param client - Shared TinyFishClient instance (mock-mode flag set at run level)
+ * @param isMockMode - Whether mock mode is active (determines credit logging amount)
+ * @param maxRetries - Maximum retry attempts (default: 3)
+ */
+async function runCarrierWithRetry(
+  carrierId: string,
+  quoteRunId: ObjectId,
+  business: BusinessProfile,
+  client: TinyFishClient,
+  isMockMode: boolean,
+  maxRetries = 3
+): Promise<void> {
+
+  try {
+    await withRetry(
+      async () => {
+        const freshQuoteRuns =
+          await getCollection<Omit<QuoteRun, "_id">>("quoteRuns");
+
+        // Resolve carrier metadata from registry for portalUrl
+        const carrier = await getCarrierById(carrierId);
+
+        // Build the natural-language goal for this carrier
+        const goal = buildGoal(carrierId, business);
+
+        // Run the TinyFish agent (SSE streaming, real or mock)
+        const result = await client.runSSE({
+          url: carrier?.portalUrl ?? "",
+          goal,
+          carrierId,
+        });
+
+        // Brief delay so "extracting" state is visible in the UI
+        await new Promise<void>((r) => setTimeout(r, 1000));
+
+        // Transition: running → extracting
+        await freshQuoteRuns.updateOne(
+          { _id: quoteRunId },
+          {
+            $set: {
+              "carrierResults.$[elem].status": "extracting",
+              updatedAt: new Date(),
+            },
+          },
+          { arrayFilters: [{ "elem.carrierId": carrierId }] }
+        );
+
+        // Normalize raw TinyFish JSON to canonical NormalizedQuote shape
+        const normalizedQuote = normalize(carrierId, result.resultJson);
+
+        // Log credit usage (0 in mock mode, CREDITS_PER_CALL in live mode)
+        const creditsUsed = isMockMode ? 0 : CREDITS_PER_CALL;
+        await logCredit(quoteRunId, carrierId, creditsUsed, "run-sse");
+
+        // Transition: extracting → completed, store quote
+        await freshQuoteRuns.updateOne(
+          { _id: quoteRunId },
+          {
+            $set: {
+              "carrierResults.$[elem].status": "completed",
+              "carrierResults.$[elem].quote": normalizedQuote,
+              "carrierResults.$[elem].rawResponse": result.resultJson,
+              "carrierResults.$[elem].completedAt": new Date(),
+              "carrierResults.$[elem].creditsUsed": creditsUsed,
+              updatedAt: new Date(),
+            },
+          },
+          { arrayFilters: [{ "elem.carrierId": carrierId }] }
+        );
+      },
+      {
+        maxRetries,
+        onRetry: async (attempt) => {
+          // Increment retryCount in DB and reset status to "running" for this attempt
+          const freshQuoteRuns =
+            await getCollection<Omit<QuoteRun, "_id">>("quoteRuns");
+          await freshQuoteRuns.updateOne(
+            { _id: quoteRunId },
+            {
+              $set: {
+                "carrierResults.$[elem].status": "running",
+                "carrierResults.$[elem].retryCount": attempt,
+                updatedAt: new Date(),
+              },
+            },
+            { arrayFilters: [{ "elem.carrierId": carrierId }] }
+          );
+        },
+      }
+    );
+  } catch (err) {
+    // All retries exhausted — mark carrier as failed
+    const errorMessage = err instanceof Error ? err.message : "Unknown error";
+    const freshQuoteRuns =
+      await getCollection<Omit<QuoteRun, "_id">>("quoteRuns");
+    await freshQuoteRuns.updateOne(
+      { _id: quoteRunId },
+      {
+        $set: {
+          "carrierResults.$[elem].status": "failed",
+          "carrierResults.$[elem].error": errorMessage,
+          "carrierResults.$[elem].completedAt": new Date(),
+          updatedAt: new Date(),
+        },
+      },
+      { arrayFilters: [{ "elem.carrierId": carrierId }] }
+    );
+  }
+}
 
 export async function POST(request: Request) {
   // Parse request body
-  let body: { business: Omit<BusinessProfile, "_id" | "userId" | "createdAt" | "updatedAt">; carriers: string[] };
+  let body: {
+    business: Omit<BusinessProfile, "_id" | "userId" | "createdAt" | "updatedAt">;
+    carriers: string[];
+  };
   try {
     body = await request.json();
   } catch {
@@ -43,12 +171,14 @@ export async function POST(request: Request) {
 
   const { business, carriers } = body;
 
-  // Phase 4: filter to only Hartford (other carriers unsupported until Phase 5/6)
-  const selectedCarriers = (carriers ?? []).filter((c) => c === "hartford");
+  // Pass through all selected carriers (Phase 6+ supports all P0 carriers)
+  const selectedCarriers = carriers ?? [];
 
   if (selectedCarriers.length === 0) {
-    // Fallback: if no supported carriers selected, default to Hartford
-    selectedCarriers.push("hartford");
+    return NextResponse.json(
+      { error: "At least one carrier must be selected" },
+      { status: 400 }
+    );
   }
 
   try {
@@ -71,19 +201,25 @@ export async function POST(request: Request) {
     };
 
     // Insert business profile into MongoDB
-    const businessProfiles = await getCollection<Omit<BusinessProfile, "_id">>("businessProfiles");
+    const businessProfiles =
+      await getCollection<Omit<BusinessProfile, "_id">>("businessProfiles");
     const profileResult = await businessProfiles.insertOne(businessProfile);
     const businessProfileId = profileResult.insertedId;
 
-    // Build carrier results array — all start as "queued"
-    const carrierResults: CarrierResult[] = selectedCarriers.map((carrierId) => ({
-      carrierId,
-      carrierName: CARRIER_NAMES[carrierId] ?? carrierId,
-      status: "queued",
-      retryCount: 0,
-      startedAt: now,
-      creditsUsed: 0,
-    }));
+    // Build carrier results — all start as "queued", display names from registry
+    const carrierResultsInit: CarrierResult[] = await Promise.all(
+      selectedCarriers.map(async (carrierId) => {
+        const carrier = await getCarrierById(carrierId);
+        return {
+          carrierId,
+          carrierName: carrier?.name ?? carrierId,
+          status: "queued" as const,
+          retryCount: 0,
+          startedAt: now,
+          creditsUsed: 0,
+        };
+      })
+    );
 
     // Create QuoteRun document
     const quoteRunDoc: Omit<QuoteRun, "_id"> = {
@@ -91,7 +227,7 @@ export async function POST(request: Request) {
       businessProfileId,
       business: { ...businessProfile, _id: businessProfileId },
       selectedCarriers,
-      carrierResults,
+      carrierResults: carrierResultsInit,
       status: "pending",
       creditsCost: 0,
       createdAt: now,
@@ -102,15 +238,24 @@ export async function POST(request: Request) {
     const quoteRunResult = await quoteRuns.insertOne(quoteRunDoc);
     const quoteRunId = quoteRunResult.insertedId;
 
-    // Dispatch Hartford agent in the background via after().
+    // Dispatch all carriers in parallel via after().
     // after() keeps the Vercel function alive past the HTTP response, up to maxDuration.
-    // This lets us return 201 immediately while the 60-300s agent runs.
+    // Promise.allSettled ensures ALL carriers complete (or fail) regardless of individual errors.
     after(async () => {
-      await Promise.all(
-        selectedCarriers.map(async (carrierId) => {
-          const freshQuoteRuns = await getCollection<Omit<QuoteRun, "_id">>("quoteRuns");
+      // Single TinyFishClient instance shared across all carriers — consistent mock mode
+      const isMockMode = process.env.TINYFISH_MOCK_MODE === "true";
+      const client = new TinyFishClient(
+        process.env.TINYFISH_API_KEY ?? "",
+        isMockMode
+      );
 
-          // Transition: queued -> running
+      // Fan out: transition each carrier queued → running, then execute in parallel
+      await Promise.allSettled(
+        selectedCarriers.map(async (carrierId) => {
+          const freshQuoteRuns =
+            await getCollection<Omit<QuoteRun, "_id">>("quoteRuns");
+
+          // Transition: queued → running
           await freshQuoteRuns.updateOne(
             { _id: quoteRunId },
             {
@@ -122,82 +267,42 @@ export async function POST(request: Request) {
             { arrayFilters: [{ "elem.carrierId": carrierId }] }
           );
 
-          try {
-            const isMockMode = process.env.TINYFISH_MOCK_MODE === "true";
-            const client = new TinyFishClient(
-              process.env.TINYFISH_API_KEY ?? "",
-              isMockMode
-            );
-
-            const goal = buildGoal(carrierId, businessProfile as BusinessProfile);
-
-            // Run the TinyFish agent (SSE streaming)
-            const result = await client.runSSE({
-              url: "https://www.thehartford.com/business-insurance",
-              goal,
-              carrierId,
-            });
-
-            // Brief delay to allow "extracting" state to be visible in the UI
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-
-            // Transition: running -> extracting
-            await freshQuoteRuns.updateOne(
-              { _id: quoteRunId },
-              {
-                $set: {
-                  "carrierResults.$[elem].status": "extracting",
-                  updatedAt: new Date(),
-                },
-              },
-              { arrayFilters: [{ "elem.carrierId": carrierId }] }
-            );
-
-            // Normalize the raw response
-            const normalizedQuote = normalizeHartford(result.resultJson);
-
-            // Log credit usage
-            const creditsUsed = isMockMode ? 0 : CREDITS_PER_CALL;
-            await logCredit(quoteRunId, carrierId, creditsUsed, "run-sse");
-
-            // Transition: extracting -> completed, store quote
-            await freshQuoteRuns.updateOne(
-              { _id: quoteRunId },
-              {
-                $set: {
-                  "carrierResults.$[elem].status": "completed",
-                  "carrierResults.$[elem].quote": normalizedQuote,
-                  "carrierResults.$[elem].rawResponse": result.resultJson,
-                  "carrierResults.$[elem].completedAt": new Date(),
-                  "carrierResults.$[elem].creditsUsed": creditsUsed,
-                  status: "completed",
-                  completedAt: new Date(),
-                  updatedAt: new Date(),
-                },
-              },
-              { arrayFilters: [{ "elem.carrierId": carrierId }] }
-            );
-          } catch (err) {
-            // Carrier failed — mark as failed, update QuoteRun status
-            const errorMessage =
-              err instanceof Error ? err.message : "Unknown error";
-
-            await freshQuoteRuns.updateOne(
-              { _id: quoteRunId },
-              {
-                $set: {
-                  "carrierResults.$[elem].status": "failed",
-                  "carrierResults.$[elem].error": errorMessage,
-                  "carrierResults.$[elem].completedAt": new Date(),
-                  status: "failed",
-                  updatedAt: new Date(),
-                },
-              },
-              { arrayFilters: [{ "elem.carrierId": carrierId }] }
-            );
-          }
+          // Execute carrier agent with retry logic
+          await runCarrierWithRetry(
+            carrierId,
+            quoteRunId,
+            businessProfile as BusinessProfile,
+            client,
+            isMockMode
+          );
         })
       );
+
+      // Compute top-level QuoteRun status ONCE after all carriers settle.
+      // This avoids the last-write-wins race condition where multiple concurrent
+      // carrier completions overwrite each other's status field.
+      const finalQuoteRuns =
+        await getCollection<Omit<QuoteRun, "_id">>("quoteRuns");
+      const finalRun = await finalQuoteRuns.findOne({ _id: quoteRunId });
+
+      if (finalRun) {
+        const results = finalRun.carrierResults;
+        const anyCompleted = results.some((r) => r.status === "completed");
+        const allFailed = results.every((r) => r.status === "failed");
+
+        const finalStatus = allFailed ? "failed" : anyCompleted ? "completed" : "failed";
+
+        await finalQuoteRuns.updateOne(
+          { _id: quoteRunId },
+          {
+            $set: {
+              status: finalStatus,
+              completedAt: new Date(),
+              updatedAt: new Date(),
+            },
+          }
+        );
+      }
     });
 
     return NextResponse.json(

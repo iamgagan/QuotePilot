@@ -23,8 +23,8 @@ function validUntilDate(): string {
 export const CARRIER_FIXTURES: Record<string, Record<string, unknown>> = {
   hartford: {
     carrier: "hartford",
-    monthlyPremium: 124.5,
-    annualPremium: 1494.0,
+    monthlyPremium: 450,
+    annualPremium: 5400,
     perOccurrenceLimit: 1000000,
     aggregateLimit: 2000000,
     deductible: 500,
@@ -45,8 +45,8 @@ export const CARRIER_FIXTURES: Record<string, Record<string, unknown>> = {
 
   hiscox: {
     carrier: "hiscox",
-    monthlyPremium: 98.0,
-    annualPremium: 1176.0,
+    monthlyPremium: 380,
+    annualPremium: 4560,
     perOccurrenceLimit: 1000000,
     aggregateLimit: 2000000,
     deductible: 1000,
@@ -67,8 +67,8 @@ export const CARRIER_FIXTURES: Record<string, Record<string, unknown>> = {
 
   biberk: {
     carrier: "biberk",
-    monthlyPremium: 87.0,
-    annualPremium: 1044.0,
+    monthlyPremium: 520,
+    annualPremium: 6240,
     perOccurrenceLimit: 1000000,
     aggregateLimit: 2000000,
     deductible: 500,
