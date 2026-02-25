@@ -108,6 +108,7 @@ export async function GET(
               enqueue("status", {
                 carrierId: result.carrierId,
                 status: result.status,
+                retryCount: result.retryCount,
               });
             }
           }
