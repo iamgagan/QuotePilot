@@ -124,12 +124,12 @@ Plans:
   3. A carrier agent that exceeds 5 minutes is marked as failed with a TIMEOUT error
   4. Hiscox and biBerk goal templates produce valid quote extractions when run in TinyFish Playground with Mario's Pizza test data
   5. All goal templates used in live API calls have been validated in TinyFish Playground first (Playground validation gate)
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 06-01: Parallel execution engine -- Promise.all fan-out, retry with exponential backoff, per-carrier 5-minute timeout
-- [ ] 06-02: Hiscox goal template development and Playground validation
-- [ ] 06-03: biBerk goal template development and Playground validation
+- [ ] 06-01-PLAN.md — Parallel execution engine: Promise.allSettled fan-out, runCarrierWithRetry (3 retries, exponential backoff), staggered mock delays, SSE retryCount propagation
+- [ ] 06-02-PLAN.md — Hiscox + biBerk goal templates and normalizers with unit tests
+- [ ] 06-03-PLAN.md — 8-slot AgentStatusGrid with Coming Soon cells, retry badge, animated quote cards, end-to-end mock verification
 
 ### Phase 7: Comparison Engine
 **Goal**: Carrier quotes are normalized into a unified schema, ranked by a weighted composite score, and displayed in interactive QuoteCards and a sortable ComparisonMatrix
