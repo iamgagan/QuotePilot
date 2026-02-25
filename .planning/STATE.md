@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 5 of 9 (Parallel Carriers) -- IN PROGRESS
-Plan: 1 of 3 in Phase 5 -- 05-01 complete (elapsed utility + timeline events)
-Status: 05-01 COMPLETE -- Extracted shared elapsed timer utility, augmented useQuoteStream with TimelineEvent[] accumulation, dedup, reconnect re-sync, and page-refresh pre-population.
-Last activity: 2026-02-25 -- Completed Phase 5 Plan 01
+Plan: 2 of 3 in Phase 5 -- 05-02 complete (AgentStatusGrid, AgentStatusCell, CompletionBanner, StreamingTimeline)
+Status: 05-02 COMPLETE -- Built four dashboard components: AgentStatusGrid (2x4 hero grid), AgentStatusCell (animated cell with elapsed timer), CompletionBanner (all-done signal), StreamingTimeline (smart auto-scroll event log).
+Last activity: 2026-02-25 -- Completed Phase 5 Plan 02
 
-Progress: [█████░░░░░] 38%
+Progress: [██████░░░░] 42%
 
 ## Performance Metrics
 
@@ -31,7 +31,7 @@ Progress: [█████░░░░░] 38%
 | 02-tinyfish-integration | 4/4 | ~20 min | ~5 min |
 | 03-intake-wizard | 3/N | ~13 min | ~4 min |
 | 04-single-carrier-pipeline | 3/3 | ~25 min | ~8 min |
-| 05-real-time-dashboard | 1/3 | ~2 min | ~2 min |
+| 05-real-time-dashboard | 2/3 | ~7 min | ~3 min |
 
 **Recent Trend:**
 - Last 5 plans: 6 min, 3 min, 5 min, 7 min, 5 min
@@ -95,6 +95,10 @@ Recent decisions affecting current work:
 - [05-01]: formatElapsed uses M:SS format (0:03, 1:15) -- consistent with Phase 5 CONTEXT.md timeline format; replaces previous "Xs / Xm Xs" in CarrierStatusCard
 - [05-01]: addTimelineEvent uses functional setState for dedup -- prevents stale closure over prev state; dedup key is ${carrierId}-${status}
 - [05-01]: QuoteResultsView passes carrierName/completedAt/createdAt/carrierNameMap to useQuoteStream -- required for timeline pre-population and display name lookup on page refresh
+- [05-02]: AgentStatusCell separates StatusDot (top-right indicator) from StatusBadge (bottom-left label) -- clean visual hierarchy for compact grid cells
+- [05-02]: StreamingTimeline uses autoScrollRef + hoverRef as useRef (not useState) -- avoids re-renders on every scroll/hover event while maintaining state correctness
+- [05-02]: CompletionBanner derives completedCount/failedCount from Object.values(carrierStatuses) -- stays in sync with live SSE state without separate tracking
+- [05-02]: events.length used as useEffect dependency for auto-scroll (primitive not array reference) -- avoids stale closure issues
 
 ### Pending Todos
 
@@ -112,5 +116,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-25
-Stopped at: Completed 05-01-PLAN.md — Elapsed timer utility extracted, useQuoteStream augmented with TimelineEvent[], reconnect re-sync, and page-refresh pre-population. Ready for 05-02 (AgentStatusGrid) and 05-03 (StreamingTimeline).
+Stopped at: Completed 05-02-PLAN.md — Built four dashboard components: AgentStatusGrid (2x4 hero grid), AgentStatusCell (animated cell with elapsed timer), CompletionBanner (all-done signal), StreamingTimeline (smart auto-scroll event log). Ready for 05-03 (compose components into QuoteResultsView).
 Resume file: None

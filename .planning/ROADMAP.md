@@ -111,8 +111,8 @@ Plans:
 
 Plans:
 - [x] 05-01: useQuoteStream hook -- EventSource wrapper, SSE event parsing, React state management
-- [ ] 05-02: AgentStatusGrid component -- 8-cell animated grid with live status colors and transitions
-- [ ] 05-03: StreamingTimeline component and completion signal -- event log with timestamps, "all complete" indicator, elapsed time display
+- [x] 05-02: AgentStatusGrid, AgentStatusCell, CompletionBanner, StreamingTimeline dashboard components
+- [ ] 05-03: Compose components into QuoteResultsView -- integrate AgentStatusGrid, StreamingTimeline, CompletionBanner into the results page
 
 ### Phase 6: Parallel Execution and P0 Carriers
 **Goal**: Three P0 carriers (Hartford, Hiscox, biBerk) execute simultaneously with retry logic, per-carrier timeouts, and the dashboard shows all three progressing in real time
@@ -199,8 +199,8 @@ Note: Phases 2 and 3 can execute in parallel (independent dependencies on Phase 
 | 1. Foundation | 3/3 | Complete    | 2026-02-24 |
 | 2. TinyFish Integration and Safety Rails | 4/4 | Complete    | 2026-02-24 |
 | 3. Intake Wizard | 3/3 | Complete    | 2026-02-24 |
-| 4. Single Carrier Pipeline | 0/3 | Not started | - |
-| 5. Real-Time Dashboard | 0/3 | Not started | - |
+| 4. Single Carrier Pipeline | 2/3 | In Progress | - |
+| 5. Real-Time Dashboard | 2/3 | In Progress | - |
 | 6. Parallel Execution and P0 Carriers | 0/3 | Not started | - |
 
 **Future Phases (Post-Demo)**
