@@ -2,17 +2,27 @@
 
 // QuoteResultsView — client component orchestrating the results page.
 //
-// Subscribes to live SSE updates via useQuoteStream and renders a CarrierStatusCard
-// per carrier (Phase 4 = Hartford only). When a carrier completes, the QuoteResultCard
-// is rendered inside the status card's children slot. Business summary header is
-// collapsible. On page refresh with a completed run, final state renders immediately
-// without animation replay (handled by useQuoteStream initializing from initialRun).
+// Subscribes to live SSE updates via useQuoteStream and renders the full
+// Phase 5 real-time dashboard:
+//   - CompletionBanner (conditional) — green summary when all agents finish
+//   - AgentStatusGrid (hero) — animated 2x4 grid with per-carrier status
+//   - Quote result cards — CarrierStatusCard + QuoteResultCard for completed carriers
+//   - Failed carrier cards — CarrierStatusCard with error details + retry for failed carriers
+//   - StreamingTimeline — real-time event log with auto-scroll
+//
+// Business summary header is collapsible. On page refresh with a completed run,
+// final state renders immediately without animation replay (handled by
+// useQuoteStream initializing from initialRun).
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuoteStream } from "@/hooks/useQuoteStream";
+import { useElapsedTimer } from "@/lib/utils/elapsed";
 import { CarrierStatusCard } from "./CarrierStatusCard";
 import { QuoteResultCard } from "./QuoteResultCard";
+import { AgentStatusGrid } from "./AgentStatusGrid";
+import { CompletionBanner } from "./CompletionBanner";
+import { StreamingTimeline } from "./StreamingTimeline";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -22,7 +32,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   PlusCircle,
@@ -115,8 +124,18 @@ export function QuoteResultsView({
     if (r.carrierName) carrierNameMap[r.carrierId] = r.carrierName;
   }
 
-  const { carrierStatuses, quoteData, isComplete, errors, credits } =
+  const { carrierStatuses, quoteData, isComplete, errors, credits, timelineEvents } =
     useQuoteStream(quoteRunId, initialRunClientData, initialRun.createdAt, carrierNameMap);
+
+  // Total elapsed timer for CompletionBanner — stops ticking when run completes
+  const totalElapsed = useElapsedTimer(initialRun.createdAt, isComplete);
+
+  // Build carriers array for AgentStatusGrid
+  const gridCarriers = initialRun.carrierResults.map((r) => ({
+    carrierId: r.carrierId,
+    carrierName: r.carrierName,
+    startedAt: r.startedAt,
+  }));
 
   const business = initialRun.business;
 
@@ -146,7 +165,7 @@ export function QuoteResultsView({
     <div className="min-h-screen bg-background">
       {/* ---- Page header ---- */}
       <header className="border-b bg-card">
-        <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-xl font-bold tracking-tight">QuotePilot</span>
             <Badge variant="secondary" className="text-xs">Beta</Badge>
@@ -164,7 +183,7 @@ export function QuoteResultsView({
       </header>
 
       {/* ---- Main content ---- */}
-      <main className="max-w-3xl mx-auto px-4 py-6 space-y-4">
+      <main className="max-w-4xl mx-auto px-4 py-6 space-y-4">
 
         {/* ---- Business summary header (collapsible) ---- */}
         <Card>
@@ -251,45 +270,69 @@ export function QuoteResultsView({
           )}
         </Card>
 
-        {/* ---- Carrier status cards ---- */}
-        <div className="space-y-4">
-          {initialRun.carrierResults.map((carrierResult) => {
-            const { carrierId, carrierName } = carrierResult;
-            // Live status from SSE, falling back to server-fetched status
-            const liveStatus = carrierStatuses[carrierId] ?? carrierResult.status;
-            const liveError = errors[carrierId] ?? carrierResult.error;
-            const liveQuote = quoteData[carrierId] ?? carrierResult.quote;
-            const liveCredits = credits[carrierId] ?? carrierResult.creditsUsed;
+        {/* ---- Completion banner (conditional — only when done) ---- */}
+        <CompletionBanner
+          isComplete={isComplete}
+          carrierStatuses={carrierStatuses}
+          totalElapsedSeconds={totalElapsed}
+        />
 
-            return (
-              <CarrierStatusCard
-                key={carrierId}
-                carrierId={carrierId}
-                carrierName={carrierName}
-                status={liveStatus}
-                error={liveError}
-                startedAt={carrierResult.startedAt}
-                onRetry={() => handleRetry(carrierId)}
-              >
-                {liveStatus === "completed" && liveQuote ? (
+        {/* ---- Hero: Agent status grid ---- */}
+        <AgentStatusGrid
+          carriers={gridCarriers}
+          carrierStatuses={carrierStatuses}
+        />
+
+        {/* ---- Completed carrier quote result cards ---- */}
+        <div className="space-y-4">
+          {initialRun.carrierResults
+            .filter((r) => {
+              const liveStatus = carrierStatuses[r.carrierId] ?? r.status;
+              return liveStatus === "completed";
+            })
+            .map((r) => {
+              const liveQuote = quoteData[r.carrierId] ?? r.quote;
+              const liveCredits = credits[r.carrierId] ?? r.creditsUsed;
+              return liveQuote ? (
+                <CarrierStatusCard
+                  key={r.carrierId}
+                  carrierId={r.carrierId}
+                  carrierName={r.carrierName}
+                  status="completed"
+                  startedAt={r.startedAt}
+                >
                   <QuoteResultCard
                     quote={liveQuote}
-                    carrierName={carrierName}
+                    carrierName={r.carrierName}
                     creditsUsed={liveCredits}
                   />
-                ) : null}
-              </CarrierStatusCard>
-            );
-          })}
+                </CarrierStatusCard>
+              ) : null;
+            })}
         </div>
 
-        {/* ---- Completion banner ---- */}
-        {isComplete && (
-          <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400 font-medium justify-center py-2">
-            <CheckCircle2 className="size-4" />
-            Quote run complete
-          </div>
-        )}
+        {/* ---- Failed carrier cards — show error details + retry ---- */}
+        <div className="space-y-4">
+          {initialRun.carrierResults
+            .filter((r) => {
+              const liveStatus = carrierStatuses[r.carrierId] ?? r.status;
+              return liveStatus === "failed";
+            })
+            .map((r) => (
+              <CarrierStatusCard
+                key={r.carrierId}
+                carrierId={r.carrierId}
+                carrierName={r.carrierName}
+                status="failed"
+                error={errors[r.carrierId] ?? r.error}
+                startedAt={r.startedAt}
+                onRetry={() => handleRetry(r.carrierId)}
+              />
+            ))}
+        </div>
+
+        {/* ---- Streaming timeline ---- */}
+        <StreamingTimeline events={timelineEvents} isComplete={isComplete} />
       </main>
     </div>
   );
