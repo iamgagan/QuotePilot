@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-02-25T20:49:34.531Z"
+last_updated: "2026-02-25T21:00:00.000Z"
 progress:
   total_phases: 6
   completed_phases: 5
   total_plans: 19
-  completed_plans: 17
+  completed_plans: 18
 ---
 
 # Project State
@@ -23,11 +23,11 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 6 of 9 (Parallel Execution and P0 Carriers) -- In Progress
-Plan: 2 of 3 in Phase 6 -- 06-02 complete (Hiscox + biBerk goal templates and normalizers)
-Status: 06-02 COMPLETE -- Replaced stubs for Hiscox and biBerk goal templates and normalizers; 22 unit tests pass; all P0 carriers now operational in mock mode.
-Last activity: 2026-02-25 -- Completed Phase 6 Plan 02
+Plan: 3 of 3 in Phase 6 -- 06-01 complete (parallel fan-out, withRetry, staggered mock delays, SSE retryCount)
+Status: 06-01 COMPLETE -- Refactored POST /api/quote to Promise.allSettled parallel fan-out with withRetry (3 retries, 2s/4s/8s backoff); 6 withRetry unit tests pass; staggered mock delays; SSE retryCount propagation. 06-01 and 06-02 both complete.
+Last activity: 2026-02-25 -- Completed Phase 6 Plan 01
 
-Progress: [███████░░░] 52%
+Progress: [████████░░] 55%
 
 ## Performance Metrics
 
@@ -45,7 +45,7 @@ Progress: [███████░░░] 52%
 | 03-intake-wizard | 3/N | ~13 min | ~4 min |
 | 04-single-carrier-pipeline | 3/3 | ~25 min | ~8 min |
 | 05-real-time-dashboard | 3/3 | ~17 min | ~6 min |
-| 06-parallel-execution-and-p0-carriers | 2/3 | ~6 min | ~3 min |
+| 06-parallel-execution-and-p0-carriers | 2/3 | ~13 min | ~6 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min, 5 min, 7 min, 5 min, 3 min
@@ -117,6 +117,10 @@ Recent decisions affecting current work:
 - [05-03]: Completed and failed card loops kept separate in JSX -- ordering: completed (positive result first) then failed (error + retry CTA second)
 - [05-03]: page.tsx required no changes -- createdAt already in SerializedQuoteRun, passed through initialRun.createdAt as useQuoteStream runStartedAt
 - [Phase 06-02]: Hiscox goal uses homepage URL (not deep-link); biBerk goal uses direct GL URL per RESEARCH.md; extractNumber() kept private; both templates include carrier-specific add-on decline instructions
+- [06-01]: isMockMode passed as explicit parameter to runCarrierWithRetry -- TinyFishClient.mockMode is private; cleaner than adding a getter just for this
+- [06-01]: withRetry jitterFraction=0 in unit tests -- eliminates non-determinism in backoff delay assertions
+- [06-01]: promise.catch() early attachment in fake-timer tests -- prevents Node.js PromiseRejectionHandledWarning from vitest detecting rejections before catch block runs
+- [06-01]: Top-level QuoteRun status computed ONCE after Promise.allSettled -- eliminates last-write-wins race between concurrent carrier completions
 
 ### Pending Todos
 
@@ -134,5 +138,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-25
-Stopped at: Completed 06-02-PLAN.md — Hiscox and biBerk goal templates and normalizers implemented; 22 unit tests pass; all P0 carriers operational in mock mode. Ready for 06-03 (parallel SSE execution for all 3 P0 carriers).
+Stopped at: Completed 06-01-PLAN.md — Parallel fan-out refactored in POST /api/quote: Promise.allSettled, withRetry (3 retries, 2s/4s/8s), staggered mock delays (Hartford 2s/Hiscox 4s/biBerk 6s), SSE retryCount propagation. 6 withRetry unit tests pass (41 total). 06-01 and 06-02 both complete. Ready for 06-03 (dashboard retry badge + parallel verification).
 Resume file: None

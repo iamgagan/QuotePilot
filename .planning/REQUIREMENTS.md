@@ -24,14 +24,14 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **ORCH-01**: System dispatches TinyFish agents to all selected carriers in parallel via Promise.all with waitUntil()
 - [ ] **ORCH-02**: Each carrier agent uses a natural language goal template to navigate the carrier's quote form
 - [ ] **ORCH-03**: Per-carrier status tracks through queued -> running -> extracting -> completed/failed
-- [ ] **ORCH-04**: Failed carrier agents retry with exponential backoff (max 3 attempts)
+- [x] **ORCH-04**: Failed carrier agents retry with exponential backoff (max 3 attempts)
 - [ ] **ORCH-05**: System tracks TinyFish credit consumption per quote run in creditLog collection
 - [x] **ORCH-06**: User can see per-carrier elapsed time on the dashboard
 - [ ] **ORCH-07**: User can manually retry a failed carrier from the dashboard
 - [ ] **ORCH-08**: User can see credit burn rate (used/total) in the UI
 - [ ] **ORCH-09**: Development mock mode (TINYFISH_MOCK_MODE) returns fixture data without consuming credits
 - [ ] **ORCH-10**: Credit pre-flight check prevents quote runs when budget is exhausted
-- [ ] **ORCH-11**: Per-carrier timeout of 5 minutes -- mark as failed with TIMEOUT error if exceeded
+- [x] **ORCH-11**: Per-carrier timeout of 5 minutes -- mark as failed with TIMEOUT error if exceeded
 - [ ] **ORCH-12**: POST /api/quote returns quoteRunId immediately; agent execution runs non-blocking in background via waitUntil()
 
 ### Streaming
@@ -138,14 +138,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ORCH-01 | Phase 4: Single Carrier Pipeline | Pending |
 | ORCH-02 | Phase 4: Single Carrier Pipeline | Pending |
 | ORCH-03 | Phase 4: Single Carrier Pipeline | Pending |
-| ORCH-04 | Phase 6: Parallel Execution and P0 Carriers | Pending |
+| ORCH-04 | Phase 6: Parallel Execution and P0 Carriers | Complete |
 | ORCH-05 | Phase 9: Demo Polish and Monitoring | Pending |
 | ORCH-06 | Phase 5: Real-Time Dashboard | Complete |
 | ORCH-07 | Phase 9: Demo Polish and Monitoring | Pending |
 | ORCH-08 | Phase 9: Demo Polish and Monitoring | Pending |
 | ORCH-09 | Phase 2: TinyFish Integration and Safety Rails | Pending |
 | ORCH-10 | Phase 2: TinyFish Integration and Safety Rails | Pending |
-| ORCH-11 | Phase 6: Parallel Execution and P0 Carriers | Pending |
+| ORCH-11 | Phase 6: Parallel Execution and P0 Carriers | Complete |
 | ORCH-12 | Phase 4: Single Carrier Pipeline | Pending |
 | STRM-01 | Phase 4: Single Carrier Pipeline | Pending |
 | STRM-02 | Phase 4: Single Carrier Pipeline | Pending |
