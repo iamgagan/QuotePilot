@@ -9,12 +9,12 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 ## Current Position
 
-Phase: 5 of 9 (Parallel Carriers) -- READY TO BEGIN
-Plan: 0 of N in Phase 5 -- Phase 4 complete, Phase 5 not yet started
-Status: Phase 4 COMPLETE -- Full single-carrier pipeline verified end-to-end by user: form wizard → POST /api/quote → background Hartford agent → SSE streaming → results page with live status card → quote result reveal → page persistence on refresh. User approved.
-Last activity: 2026-02-24 -- Completed Phase 4 Plan 03 (human-verify checkpoint approved by user)
+Phase: 5 of 9 (Parallel Carriers) -- IN PROGRESS
+Plan: 1 of 3 in Phase 5 -- 05-01 complete (elapsed utility + timeline events)
+Status: 05-01 COMPLETE -- Extracted shared elapsed timer utility, augmented useQuoteStream with TimelineEvent[] accumulation, dedup, reconnect re-sync, and page-refresh pre-population.
+Last activity: 2026-02-25 -- Completed Phase 5 Plan 01
 
-Progress: [█████░░░░░] 36%
+Progress: [█████░░░░░] 38%
 
 ## Performance Metrics
 
@@ -31,6 +31,7 @@ Progress: [█████░░░░░] 36%
 | 02-tinyfish-integration | 4/4 | ~20 min | ~5 min |
 | 03-intake-wizard | 3/N | ~13 min | ~4 min |
 | 04-single-carrier-pipeline | 3/3 | ~25 min | ~8 min |
+| 05-real-time-dashboard | 1/3 | ~2 min | ~2 min |
 
 **Recent Trend:**
 - Last 5 plans: 6 min, 3 min, 5 min, 7 min, 5 min
@@ -91,6 +92,9 @@ Recent decisions affecting current work:
 - [04-03]: Children slot pattern for QuoteResultCard in CarrierStatusCard -- decouples status display from quote display; Phase 5+ can pass different result cards
 - [04-03]: force-dynamic on /quote/[id] -- quote run state changes after initial render; caching would show stale data
 - [04-03]: Live status carrierStatuses[id] ?? initialRun.status -- SSE takes precedence; falls back to server-fetched on page refresh of completed run
+- [05-01]: formatElapsed uses M:SS format (0:03, 1:15) -- consistent with Phase 5 CONTEXT.md timeline format; replaces previous "Xs / Xm Xs" in CarrierStatusCard
+- [05-01]: addTimelineEvent uses functional setState for dedup -- prevents stale closure over prev state; dedup key is ${carrierId}-${status}
+- [05-01]: QuoteResultsView passes carrierName/completedAt/createdAt/carrierNameMap to useQuoteStream -- required for timeline pre-population and display name lookup on page refresh
 
 ### Pending Todos
 
@@ -107,6 +111,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-02-24
-Stopped at: Completed 04-03-PLAN.md — Phase 4 Single Carrier Pipeline fully complete (all 3 plans). User verified end-to-end pipeline in browser. Ready for Phase 5 (parallel carriers: Hartford + Hiscox + biBerk).
+Last session: 2026-02-25
+Stopped at: Completed 05-01-PLAN.md — Elapsed timer utility extracted, useQuoteStream augmented with TimelineEvent[], reconnect re-sync, and page-refresh pre-population. Ready for 05-02 (AgentStatusGrid) and 05-03 (StreamingTimeline).
 Resume file: None
