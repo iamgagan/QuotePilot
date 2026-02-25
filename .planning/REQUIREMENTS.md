@@ -74,8 +74,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Carriers
 
 - [ ] **CARR-01**: Hartford (P0) goal template -- thehartford.com/business-insurance -- tested and producing valid quotes
-- [ ] **CARR-02**: Hiscox (P0) goal template -- hiscox.com/small-business-insurance -- tested and producing valid quotes
-- [ ] **CARR-03**: biBerk (P0) goal template -- biberk.com -- tested and producing valid quotes
+- [x] **CARR-02**: Hiscox (P0) goal template -- hiscox.com/small-business-insurance -- tested and producing valid quotes
+- [x] **CARR-03**: biBerk (P0) goal template -- biberk.com -- tested and producing valid quotes
 - [ ] **CARR-04**: Next Insurance (P1) goal template -- nextinsurance.com -- tested and producing valid quotes
 - [ ] **CARR-05**: Thimble (P1) goal template -- thimble.com -- tested and producing valid quotes
 - [ ] **CARR-06**: Simply Business (P1) goal template -- simplybusiness.com -- tested and producing valid quotes
@@ -176,8 +176,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-07 | Phase 1: Foundation | Pending |
 | INFRA-08 | Phase 2: TinyFish Integration and Safety Rails | Pending |
 | CARR-01 | Phase 2: TinyFish Integration and Safety Rails | Pending |
-| CARR-02 | Phase 6: Parallel Execution and P0 Carriers | Pending |
-| CARR-03 | Phase 6: Parallel Execution and P0 Carriers | Pending |
+| CARR-02 | Phase 6: Parallel Execution and P0 Carriers | Complete |
+| CARR-03 | Phase 6: Parallel Execution and P0 Carriers | Complete |
 | CARR-04 | Phase 8: Full Carrier Coverage | Pending |
 | CARR-05 | Phase 8: Full Carrier Coverage | Pending |
 | CARR-06 | Phase 8: Full Carrier Coverage | Pending |

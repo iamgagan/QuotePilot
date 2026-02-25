@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-02-25T19:45:48.346Z"
+last_updated: "2026-02-25T20:49:34.531Z"
 progress:
-  total_phases: 5
+  total_phases: 6
   completed_phases: 5
-  total_plans: 16
-  completed_plans: 16
+  total_plans: 19
+  completed_plans: 17
 ---
 
 # Project State
@@ -18,16 +18,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** A small business owner enters their info once and watches real insurance quotes stream in from multiple carriers simultaneously, culminating in a side-by-side comparison they can actually understand.
-**Current focus:** Phase 5: Parallel Carriers (Hartford + Hiscox + biBerk with SSE streaming)
+**Current focus:** Phase 6: Parallel Execution and P0 Carriers (Hartford + Hiscox + biBerk parallel SSE)
 
 ## Current Position
 
-Phase: 5 of 9 (Parallel Carriers) -- COMPLETE
-Plan: 3 of 3 in Phase 5 -- 05-03 complete (QuoteResultsView integration, full real-time dashboard verified)
-Status: 05-03 COMPLETE -- Composed all Phase 5 components into /quote/[id] page: AgentStatusGrid hero, CompletionBanner, StreamingTimeline, completed/failed carrier cards. Human-verified end-to-end.
-Last activity: 2026-02-25 -- Completed Phase 5 Plan 03
+Phase: 6 of 9 (Parallel Execution and P0 Carriers) -- In Progress
+Plan: 2 of 3 in Phase 6 -- 06-02 complete (Hiscox + biBerk goal templates and normalizers)
+Status: 06-02 COMPLETE -- Replaced stubs for Hiscox and biBerk goal templates and normalizers; 22 unit tests pass; all P0 carriers now operational in mock mode.
+Last activity: 2026-02-25 -- Completed Phase 6 Plan 02
 
-Progress: [███████░░░] 45%
+Progress: [███████░░░] 52%
 
 ## Performance Metrics
 
@@ -45,9 +45,10 @@ Progress: [███████░░░] 45%
 | 03-intake-wizard | 3/N | ~13 min | ~4 min |
 | 04-single-carrier-pipeline | 3/3 | ~25 min | ~8 min |
 | 05-real-time-dashboard | 3/3 | ~17 min | ~6 min |
+| 06-parallel-execution-and-p0-carriers | 2/3 | ~6 min | ~3 min |
 
 **Recent Trend:**
-- Last 5 plans: 6 min, 3 min, 5 min, 7 min, 5 min
+- Last 5 plans: 3 min, 5 min, 7 min, 5 min, 3 min
 - Trend: TDD plans take ~2-3x longer due to red-green cycle; non-TDD plans 2-6 min
 
 *Updated after each plan completion*
@@ -115,6 +116,7 @@ Recent decisions affecting current work:
 - [05-03]: gridCarriers derived from initialRun.carrierResults (not selectedCarriers) -- carrierResults includes startedAt needed by AgentStatusCell elapsed timer
 - [05-03]: Completed and failed card loops kept separate in JSX -- ordering: completed (positive result first) then failed (error + retry CTA second)
 - [05-03]: page.tsx required no changes -- createdAt already in SerializedQuoteRun, passed through initialRun.createdAt as useQuoteStream runStartedAt
+- [Phase 06-02]: Hiscox goal uses homepage URL (not deep-link); biBerk goal uses direct GL URL per RESEARCH.md; extractNumber() kept private; both templates include carrier-specific add-on decline instructions
 
 ### Pending Todos
 
@@ -132,5 +134,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-25
-Stopped at: Completed 05-03-PLAN.md — Composed all Phase 5 components into QuoteResultsView: AgentStatusGrid hero, CompletionBanner, StreamingTimeline, completed/failed carrier cards. Human-verified end-to-end. Phase 5 complete. Ready for Phase 6 (parallel carriers: Hiscox + biBerk).
+Stopped at: Completed 06-02-PLAN.md — Hiscox and biBerk goal templates and normalizers implemented; 22 unit tests pass; all P0 carriers operational in mock mode. Ready for 06-03 (parallel SSE execution for all 3 P0 carriers).
 Resume file: None
