@@ -10,7 +10,7 @@
 // On page refresh with a terminal status (completed/failed), the component
 // renders the final state immediately without replaying any entrance animations.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ChevronDown, ChevronUp, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatElapsed, useElapsedTimer } from "@/lib/utils/elapsed";
 
 // ---- Types ----
 
@@ -57,21 +58,6 @@ const STEP_ORDER: Record<string, number> = {
   completed: 3,
   failed: 3, // failed is at the same depth as completed but renders differently
 };
-
-// ---- Elapsed timer helpers ----
-
-function formatElapsed(seconds: number): string {
-  if (seconds < 60) return `${seconds}s`;
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m}m ${s}s`;
-}
-
-function getElapsedSeconds(startedAt: string): number {
-  const start = new Date(startedAt).getTime();
-  const now = Date.now();
-  return Math.max(0, Math.floor((now - start) / 1000));
-}
 
 // ---- Border color per status ----
 
@@ -196,20 +182,8 @@ export function CarrierStatusCard({
   const isFailed = status === "failed";
   const isCompleted = status === "completed";
 
-  // Elapsed timer — stops when terminal
-  const [elapsed, setElapsed] = useState<number>(
-    startedAt ? getElapsedSeconds(startedAt) : 0
-  );
-
-  useEffect(() => {
-    if (!startedAt || isTerminal) return;
-
-    const interval = setInterval(() => {
-      setElapsed(getElapsedSeconds(startedAt));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [startedAt, isTerminal]);
+  // Elapsed timer — stops when terminal (uses shared utility)
+  const elapsed = useElapsedTimer(startedAt, isTerminal);
 
   // Error details toggle
   const [showErrorDetails, setShowErrorDetails] = useState(false);
