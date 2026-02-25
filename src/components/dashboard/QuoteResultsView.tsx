@@ -18,7 +18,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuoteStream } from "@/hooks/useQuoteStream";
 import { useElapsedTimer } from "@/lib/utils/elapsed";
-import { DEFAULT_CARRIERS } from "@/lib/carriers/seed";
+import { DEFAULT_CARRIERS } from "@/lib/carriers/constants";
 import { CarrierStatusCard } from "./CarrierStatusCard";
 import { QuoteResultCard } from "./QuoteResultCard";
 import { AgentStatusGrid } from "./AgentStatusGrid";
