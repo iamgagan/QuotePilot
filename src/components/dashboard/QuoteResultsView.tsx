@@ -118,8 +118,8 @@ export function QuoteResultsView({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...business,
-          selectedCarriers: [carrierId],
+          business,
+          carriers: [carrierId],
         }),
       });
       if (!res.ok) throw new Error("Failed to start retry quote");
