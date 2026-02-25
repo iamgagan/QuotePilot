@@ -63,6 +63,7 @@ interface StreamEvent {
   failed?: number;
   totalCarriers?: number;
   message?: string;
+  retryCount?: number;
 }
 
 /** Return type of useQuoteStream */
@@ -79,6 +80,8 @@ export interface UseQuoteStreamResult {
   credits: Record<string, number>;
   /** Accumulated timeline events (one per carrier status transition, deduped) */
   timelineEvents: TimelineEvent[];
+  /** Current retry attempt number for each carrier (present only while retrying) */
+  retryCounts: Record<string, number>;
 }
 
 // ---- Helper: build initial state from server-fetched QuoteRun ----
@@ -171,6 +174,7 @@ export function useQuoteStream(
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>(
     initial.timelineEvents
   );
+  const [retryCounts, setRetryCounts] = useState<Record<string, number>>({});
 
   const esRef = useRef<EventSource | null>(null);
 
@@ -218,6 +222,12 @@ export function useQuoteStream(
           ...prev,
           [data.carrierId!]: data.status ?? "running",
         }));
+        if (data.retryCount !== undefined && data.retryCount > 0) {
+          setRetryCounts((prev) => ({
+            ...prev,
+            [data.carrierId!]: data.retryCount!,
+          }));
+        }
         addTimelineEvent(data.carrierId, data.status ?? "running");
       }
     });
@@ -319,5 +329,5 @@ export function useQuoteStream(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quoteRunId, isComplete]);
 
-  return { carrierStatuses, quoteData, isComplete, errors, credits, timelineEvents };
+  return { carrierStatuses, quoteData, isComplete, errors, credits, timelineEvents, retryCounts };
 }

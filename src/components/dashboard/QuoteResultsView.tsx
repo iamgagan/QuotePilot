@@ -18,6 +18,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuoteStream } from "@/hooks/useQuoteStream";
 import { useElapsedTimer } from "@/lib/utils/elapsed";
+import { DEFAULT_CARRIERS } from "@/lib/carriers/seed";
 import { CarrierStatusCard } from "./CarrierStatusCard";
 import { QuoteResultCard } from "./QuoteResultCard";
 import { AgentStatusGrid } from "./AgentStatusGrid";
@@ -124,18 +125,31 @@ export function QuoteResultsView({
     if (r.carrierName) carrierNameMap[r.carrierId] = r.carrierName;
   }
 
-  const { carrierStatuses, quoteData, isComplete, errors, credits, timelineEvents } =
+  const { carrierStatuses, quoteData, isComplete, errors, credits, timelineEvents, retryCounts } =
     useQuoteStream(quoteRunId, initialRunClientData, initialRun.createdAt, carrierNameMap);
 
   // Total elapsed timer for CompletionBanner — stops ticking when run completes
   const totalElapsed = useElapsedTimer(initialRun.createdAt, isComplete);
 
-  // Build carriers array for AgentStatusGrid
-  const gridCarriers = initialRun.carrierResults.map((r) => ({
-    carrierId: r.carrierId,
-    carrierName: r.carrierName,
-    startedAt: r.startedAt,
-  }));
+  // Build merged 8-slot carriers array for AgentStatusGrid:
+  // Active carriers (from the run) + Coming Soon slots for the rest.
+  const activeCarrierIds = new Set(initialRun.carrierResults.map((r) => r.carrierId));
+  const comingSoonCarriers = DEFAULT_CARRIERS
+    .filter((c) => !activeCarrierIds.has(c.id))
+    .map((c) => ({
+      carrierId: c.id,
+      carrierName: c.name,
+      isComingSoon: true as const,
+    }));
+  const gridCarriers = [
+    ...initialRun.carrierResults.map((r) => ({
+      carrierId: r.carrierId,
+      carrierName: r.carrierName,
+      startedAt: r.startedAt,
+      isComingSoon: false as const,
+    })),
+    ...comingSoonCarriers,
+  ];
 
   const business = initialRun.business;
 
@@ -281,6 +295,7 @@ export function QuoteResultsView({
         <AgentStatusGrid
           carriers={gridCarriers}
           carrierStatuses={carrierStatuses}
+          retryCounts={retryCounts}
         />
 
         {/* ---- Completed carrier quote result cards ---- */}
@@ -294,19 +309,23 @@ export function QuoteResultsView({
               const liveQuote = quoteData[r.carrierId] ?? r.quote;
               const liveCredits = credits[r.carrierId] ?? r.creditsUsed;
               return liveQuote ? (
-                <CarrierStatusCard
+                <div
                   key={r.carrierId}
-                  carrierId={r.carrierId}
-                  carrierName={r.carrierName}
-                  status="completed"
-                  startedAt={r.startedAt}
+                  className="animate-in fade-in slide-in-from-bottom-4 duration-300"
                 >
-                  <QuoteResultCard
-                    quote={liveQuote}
+                  <CarrierStatusCard
+                    carrierId={r.carrierId}
                     carrierName={r.carrierName}
-                    creditsUsed={liveCredits}
-                  />
-                </CarrierStatusCard>
+                    status="completed"
+                    startedAt={r.startedAt}
+                  >
+                    <QuoteResultCard
+                      quote={liveQuote}
+                      carrierName={r.carrierName}
+                      creditsUsed={liveCredits}
+                    />
+                  </CarrierStatusCard>
+                </div>
               ) : null;
             })}
         </div>
@@ -319,15 +338,19 @@ export function QuoteResultsView({
               return liveStatus === "failed";
             })
             .map((r) => (
-              <CarrierStatusCard
+              <div
                 key={r.carrierId}
-                carrierId={r.carrierId}
-                carrierName={r.carrierName}
-                status="failed"
-                error={errors[r.carrierId] ?? r.error}
-                startedAt={r.startedAt}
-                onRetry={() => handleRetry(r.carrierId)}
-              />
+                className="animate-in fade-in slide-in-from-bottom-4 duration-300"
+              >
+                <CarrierStatusCard
+                  carrierId={r.carrierId}
+                  carrierName={r.carrierName}
+                  status="failed"
+                  error={errors[r.carrierId] ?? r.error}
+                  startedAt={r.startedAt}
+                  onRetry={() => handleRetry(r.carrierId)}
+                />
+              </div>
             ))}
         </div>
 

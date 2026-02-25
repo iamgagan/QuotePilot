@@ -23,6 +23,8 @@ export interface AgentStatusCellProps {
   status: string;
   /** ISO string — per-carrier start time for elapsed calculation */
   startedAt?: string;
+  /** Retry attempt number (1-3). When > 0 and status is "running", shows amber retry badge. */
+  retryCount?: number;
 }
 
 // ---- Background class per status ----
@@ -46,11 +48,22 @@ function cellBgClass(status: string): string {
 
 // ---- Status badge (compact, no step dots) ----
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status, retryCount }: { status: string; retryCount?: number }) {
   switch (status) {
     case "queued":
       return <Badge variant="secondary">Queued</Badge>;
     case "running":
+      if (retryCount !== undefined && retryCount > 0) {
+        return (
+          <Badge
+            variant="outline"
+            className="border-amber-400 text-amber-600 dark:text-amber-400 gap-1.5"
+          >
+            <span className="size-1.5 rounded-full bg-amber-500 animate-pulse inline-block" />
+            Retry {retryCount}/3
+          </Badge>
+        );
+      }
       return (
         <Badge variant="default" className="gap-1.5">
           <span className="size-1.5 rounded-full bg-white animate-pulse inline-block" />
@@ -114,6 +127,7 @@ export function AgentStatusCell({
   carrierName,
   status,
   startedAt,
+  retryCount,
 }: AgentStatusCellProps) {
   const isTerminal = status === "completed" || status === "failed";
   const elapsed = useElapsedTimer(startedAt, isTerminal);
@@ -133,7 +147,7 @@ export function AgentStatusCell({
 
       {/* Bottom row: status badge + elapsed time */}
       <div className="flex items-center justify-between">
-        <StatusBadge status={status} />
+        <StatusBadge status={status} retryCount={retryCount} />
         {startedAt && (
           <span className="text-xs text-muted-foreground tabular-nums">
             {formatElapsed(elapsed)}
