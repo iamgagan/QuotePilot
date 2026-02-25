@@ -9,17 +9,17 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 ## Current Position
 
-Phase: 5 of 9 (Parallel Carriers) -- IN PROGRESS
-Plan: 2 of 3 in Phase 5 -- 05-02 complete (AgentStatusGrid, AgentStatusCell, CompletionBanner, StreamingTimeline)
-Status: 05-02 COMPLETE -- Built four dashboard components: AgentStatusGrid (2x4 hero grid), AgentStatusCell (animated cell with elapsed timer), CompletionBanner (all-done signal), StreamingTimeline (smart auto-scroll event log).
-Last activity: 2026-02-25 -- Completed Phase 5 Plan 02
+Phase: 5 of 9 (Parallel Carriers) -- COMPLETE
+Plan: 3 of 3 in Phase 5 -- 05-03 complete (QuoteResultsView integration, full real-time dashboard verified)
+Status: 05-03 COMPLETE -- Composed all Phase 5 components into /quote/[id] page: AgentStatusGrid hero, CompletionBanner, StreamingTimeline, completed/failed carrier cards. Human-verified end-to-end.
+Last activity: 2026-02-25 -- Completed Phase 5 Plan 03
 
-Progress: [██████░░░░] 42%
+Progress: [███████░░░] 45%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
+- Total plans completed: 12
 - Average duration: 4 min
 - Total execution time: ~0.75 hours
 
@@ -31,7 +31,7 @@ Progress: [██████░░░░] 42%
 | 02-tinyfish-integration | 4/4 | ~20 min | ~5 min |
 | 03-intake-wizard | 3/N | ~13 min | ~4 min |
 | 04-single-carrier-pipeline | 3/3 | ~25 min | ~8 min |
-| 05-real-time-dashboard | 2/3 | ~7 min | ~3 min |
+| 05-real-time-dashboard | 3/3 | ~17 min | ~6 min |
 
 **Recent Trend:**
 - Last 5 plans: 6 min, 3 min, 5 min, 7 min, 5 min
@@ -99,6 +99,9 @@ Recent decisions affecting current work:
 - [05-02]: StreamingTimeline uses autoScrollRef + hoverRef as useRef (not useState) -- avoids re-renders on every scroll/hover event while maintaining state correctness
 - [05-02]: CompletionBanner derives completedCount/failedCount from Object.values(carrierStatuses) -- stays in sync with live SSE state without separate tracking
 - [05-02]: events.length used as useEffect dependency for auto-scroll (primitive not array reference) -- avoids stale closure issues
+- [05-03]: gridCarriers derived from initialRun.carrierResults (not selectedCarriers) -- carrierResults includes startedAt needed by AgentStatusCell elapsed timer
+- [05-03]: Completed and failed card loops kept separate in JSX -- ordering: completed (positive result first) then failed (error + retry CTA second)
+- [05-03]: page.tsx required no changes -- createdAt already in SerializedQuoteRun, passed through initialRun.createdAt as useQuoteStream runStartedAt
 
 ### Pending Todos
 
@@ -116,5 +119,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-25
-Stopped at: Completed 05-02-PLAN.md — Built four dashboard components: AgentStatusGrid (2x4 hero grid), AgentStatusCell (animated cell with elapsed timer), CompletionBanner (all-done signal), StreamingTimeline (smart auto-scroll event log). Ready for 05-03 (compose components into QuoteResultsView).
+Stopped at: Completed 05-03-PLAN.md — Composed all Phase 5 components into QuoteResultsView: AgentStatusGrid hero, CompletionBanner, StreamingTimeline, completed/failed carrier cards. Human-verified end-to-end. Phase 5 complete. Ready for Phase 6 (parallel carriers: Hiscox + biBerk).
 Resume file: None

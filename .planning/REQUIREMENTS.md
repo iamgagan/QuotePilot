@@ -26,7 +26,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **ORCH-03**: Per-carrier status tracks through queued -> running -> extracting -> completed/failed
 - [ ] **ORCH-04**: Failed carrier agents retry with exponential backoff (max 3 attempts)
 - [ ] **ORCH-05**: System tracks TinyFish credit consumption per quote run in creditLog collection
-- [ ] **ORCH-06**: User can see per-carrier elapsed time on the dashboard
+- [x] **ORCH-06**: User can see per-carrier elapsed time on the dashboard
 - [ ] **ORCH-07**: User can manually retry a failed carrier from the dashboard
 - [ ] **ORCH-08**: User can see credit burn rate (used/total) in the UI
 - [ ] **ORCH-09**: Development mock mode (TINYFISH_MOCK_MODE) returns fixture data without consuming credits
@@ -40,9 +40,9 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **STRM-02**: SSE route uses Node.js runtime with maxDuration=300 and Fluid Compute (not Edge Runtime)
 - [ ] **STRM-03**: SSE includes X-Accel-Buffering: no header for Vercel compatibility
 - [ ] **STRM-04**: Quote results persist in MongoDB and survive page refresh
-- [ ] **STRM-05**: Dashboard shows clear "all agents complete" signal when run finishes
-- [ ] **STRM-06**: StreamingTimeline component shows real-time event log with timestamps
-- [ ] **STRM-07**: AgentStatusGrid shows animated 8-cell grid with live carrier status
+- [x] **STRM-05**: Dashboard shows clear "all agents complete" signal when run finishes
+- [x] **STRM-06**: StreamingTimeline component shows real-time event log with timestamps
+- [x] **STRM-07**: AgentStatusGrid shows animated 8-cell grid with live carrier status
 
 ### Comparison
 
@@ -140,7 +140,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ORCH-03 | Phase 4: Single Carrier Pipeline | Pending |
 | ORCH-04 | Phase 6: Parallel Execution and P0 Carriers | Pending |
 | ORCH-05 | Phase 9: Demo Polish and Monitoring | Pending |
-| ORCH-06 | Phase 5: Real-Time Dashboard | Pending |
+| ORCH-06 | Phase 5: Real-Time Dashboard | Complete |
 | ORCH-07 | Phase 9: Demo Polish and Monitoring | Pending |
 | ORCH-08 | Phase 9: Demo Polish and Monitoring | Pending |
 | ORCH-09 | Phase 2: TinyFish Integration and Safety Rails | Pending |
@@ -151,9 +151,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | STRM-02 | Phase 4: Single Carrier Pipeline | Pending |
 | STRM-03 | Phase 4: Single Carrier Pipeline | Pending |
 | STRM-04 | Phase 4: Single Carrier Pipeline | Pending |
-| STRM-05 | Phase 5: Real-Time Dashboard | Pending |
-| STRM-06 | Phase 5: Real-Time Dashboard | Pending |
-| STRM-07 | Phase 5: Real-Time Dashboard | Pending |
+| STRM-05 | Phase 5: Real-Time Dashboard | Complete |
+| STRM-06 | Phase 5: Real-Time Dashboard | Complete |
+| STRM-07 | Phase 5: Real-Time Dashboard | Complete |
 | COMP-01 | Phase 7: Comparison Engine | Pending |
 | COMP-02 | Phase 7: Comparison Engine | Pending |
 | COMP-03 | Phase 7: Comparison Engine | Pending |
@@ -192,4 +192,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-23*
-*Last updated: 2026-02-23 -- traceability table populated with phase assignments for all 58 v1 requirements*
+*Last updated: 2026-02-25 -- ORCH-06, STRM-05, STRM-06, STRM-07 marked complete (Phase 5 Plan 03)*
