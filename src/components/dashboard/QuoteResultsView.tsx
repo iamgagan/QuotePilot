@@ -93,20 +93,30 @@ export function QuoteResultsView({
   const router = useRouter();
   const [businessExpanded, setBusinessExpanded] = useState(false);
 
-  // Build QuoteRunClientData shape from the serialized run
+  // Build QuoteRunClientData shape from the serialized run.
+  // Pass carrierName and completedAt so useQuoteStream can pre-populate
+  // timeline events and build the carrierNameMap on page refresh.
   const initialRunClientData = {
     status: initialRun.status,
     carrierResults: initialRun.carrierResults.map((r) => ({
       carrierId: r.carrierId,
+      carrierName: r.carrierName,
       status: r.status,
       quote: r.quote,
       error: r.error,
       creditsUsed: r.creditsUsed,
+      completedAt: r.completedAt,
     })),
   };
 
+  // Build carrierNameMap for SSE timeline events (live status transitions)
+  const carrierNameMap: Record<string, string> = {};
+  for (const r of initialRun.carrierResults) {
+    if (r.carrierName) carrierNameMap[r.carrierId] = r.carrierName;
+  }
+
   const { carrierStatuses, quoteData, isComplete, errors, credits } =
-    useQuoteStream(quoteRunId, initialRunClientData);
+    useQuoteStream(quoteRunId, initialRunClientData, initialRun.createdAt, carrierNameMap);
 
   const business = initialRun.business;
 

@@ -10,9 +10,15 @@
 // IMPORTANT: Named SSE events MUST use addEventListener — they are never
 // delivered to onmessage. The "error" event from EventSource also fires for
 // connection errors (no data), so we guard against that before parsing.
+//
+// Phase 5 additions:
+//   - timelineEvents: TimelineEvent[] — accumulates status changes with dedup
+//   - runStartedAt / carrierNameMap — props for elapsed calculation and display names
+//   - Pre-populates timeline from initialRun.carrierResults on page refresh
+//   - Reconnect re-sync: on SSE connection error, fetches fresh state from GET /api/quote/[id]
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { CarrierResult, NormalizedQuote, QuoteRun } from "@/types";
+import { useEffect, useRef, useState } from "react";
+import type { NormalizedQuote } from "@/types";
 
 // ---- Local types ----
 
@@ -22,11 +28,28 @@ export interface QuoteRunClientData {
   status: string;
   carrierResults: Array<{
     carrierId: string;
+    carrierName?: string;    // display name for timeline entries
     status: string;
     quote?: NormalizedQuote;
     error?: string;
     creditsUsed: number;
+    completedAt?: string;   // ISO string — used for timeline elapsed on page refresh
   }>;
+}
+
+/** A single entry in the streaming timeline — one status transition per carrier.
+ *  Keyed by `${carrierId}-${status}` to enable deduplication on SSE reconnect. */
+export interface TimelineEvent {
+  /** Dedup key: `${carrierId}-${status}` */
+  id: string;
+  carrierId: string;
+  carrierName: string;
+  /** Status label: "queued" | "running" | "extracting" | "completed" | "failed" */
+  status: string;
+  /** Seconds elapsed since run start when this event was emitted */
+  elapsedSeconds: number;
+  /** Present on "completed" events */
+  quote?: NormalizedQuote;
 }
 
 /** Payload shape for each SSE event emitted by /api/quote/[id]/stream */
@@ -54,15 +77,22 @@ export interface UseQuoteStreamResult {
   errors: Record<string, string>;
   /** Credits consumed keyed by carrierId */
   credits: Record<string, number>;
+  /** Accumulated timeline events (one per carrier status transition, deduped) */
+  timelineEvents: TimelineEvent[];
 }
 
 // ---- Helper: build initial state from server-fetched QuoteRun ----
 
-function buildInitialState(initialRun?: QuoteRunClientData | null): {
+function buildInitialState(
+  initialRun?: QuoteRunClientData | null,
+  runStartedAt?: string,
+  carrierNameMap?: Record<string, string>
+): {
   carrierStatuses: Record<string, string>;
   quoteData: Record<string, NormalizedQuote>;
   isComplete: boolean;
   errors: Record<string, string>;
+  timelineEvents: TimelineEvent[];
 } {
   if (!initialRun) {
     return {
@@ -70,6 +100,7 @@ function buildInitialState(initialRun?: QuoteRunClientData | null): {
       quoteData: {},
       isComplete: false,
       errors: {},
+      timelineEvents: [],
     };
   }
 
@@ -90,16 +121,43 @@ function buildInitialState(initialRun?: QuoteRunClientData | null): {
   const isComplete =
     initialRun.status === "completed" || initialRun.status === "failed";
 
-  return { carrierStatuses, quoteData, isComplete, errors };
+  // Pre-populate timeline from carrierResults for completed runs (page refresh)
+  const timelineEvents: TimelineEvent[] = [];
+  if (isComplete && initialRun.carrierResults) {
+    const runStart = runStartedAt ? new Date(runStartedAt).getTime() : 0;
+    for (const r of initialRun.carrierResults) {
+      // Only add events for terminal states
+      if (r.status === "completed" || r.status === "failed") {
+        timelineEvents.push({
+          id: `${r.carrierId}-${r.status}`,
+          carrierId: r.carrierId,
+          carrierName:
+            carrierNameMap?.[r.carrierId] ?? r.carrierName ?? r.carrierId,
+          status: r.status,
+          elapsedSeconds:
+            runStart && r.completedAt
+              ? Math.floor(
+                  (new Date(r.completedAt).getTime() - runStart) / 1000
+                )
+              : 0,
+          quote: r.quote,
+        });
+      }
+    }
+  }
+
+  return { carrierStatuses, quoteData, isComplete, errors, timelineEvents };
 }
 
 // ---- Hook ----
 
 export function useQuoteStream(
   quoteRunId: string | null,
-  initialRun?: QuoteRunClientData | null
+  initialRun?: QuoteRunClientData | null,
+  runStartedAt?: string,
+  carrierNameMap?: Record<string, string>
 ): UseQuoteStreamResult {
-  const initial = buildInitialState(initialRun);
+  const initial = buildInitialState(initialRun, runStartedAt, carrierNameMap);
 
   const [carrierStatuses, setCarrierStatuses] = useState<Record<string, string>>(
     initial.carrierStatuses
@@ -110,8 +168,39 @@ export function useQuoteStream(
   const [isComplete, setIsComplete] = useState<boolean>(initial.isComplete);
   const [errors, setErrors] = useState<Record<string, string>>(initial.errors);
   const [credits, setCredits] = useState<Record<string, number>>({});
+  const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>(
+    initial.timelineEvents
+  );
 
   const esRef = useRef<EventSource | null>(null);
+
+  // ---- Timeline event accumulation with dedup ----
+  // Called from each SSE event handler. Deduplication prevents duplicate entries
+  // when the EventSource reconnects and replays events we already processed.
+  function addTimelineEvent(
+    carrierId: string,
+    status: string,
+    quote?: NormalizedQuote
+  ) {
+    const key = `${carrierId}-${status}`;
+    const elapsedSeconds = runStartedAt
+      ? Math.floor((Date.now() - new Date(runStartedAt).getTime()) / 1000)
+      : 0;
+    setTimelineEvents((prev) => {
+      if (prev.some((e) => e.id === key)) return prev; // dedup on reconnect
+      return [
+        ...prev,
+        {
+          id: key,
+          carrierId,
+          carrierName: carrierNameMap?.[carrierId] ?? carrierId,
+          status,
+          elapsedSeconds,
+          quote,
+        },
+      ];
+    });
+  }
 
   useEffect(() => {
     // Skip SSE if no run ID or the run is already complete
@@ -129,6 +218,7 @@ export function useQuoteStream(
           ...prev,
           [data.carrierId!]: data.status ?? "running",
         }));
+        addTimelineEvent(data.carrierId, data.status ?? "running");
       }
     });
 
@@ -153,6 +243,7 @@ export function useQuoteStream(
             [data.carrierId!]: data.creditsUsed!,
           }));
         }
+        addTimelineEvent(data.carrierId, "completed", data.quote);
       }
     });
 
@@ -163,7 +254,40 @@ export function useQuoteStream(
     // We guard by checking for the data property (MessageEvent) before parsing.
     es.addEventListener("error", (e: Event) => {
       const me = e as MessageEvent;
-      if (!me.data) return; // Connection-level error — ignore (EventSource auto-retries)
+
+      // Connection-level error — EventSource auto-retries. Re-sync from MongoDB.
+      if (!me.data) {
+        (async () => {
+          try {
+            const res = await fetch(`/api/quote/${quoteRunId}`);
+            if (res.ok) {
+              const fresh = await res.json();
+              // Re-derive state from fresh data
+              const freshStatuses: Record<string, string> = {};
+              const freshQuoteData: Record<string, NormalizedQuote> = {};
+              const freshErrors: Record<string, string> = {};
+              for (const r of fresh.carrierResults ?? []) {
+                freshStatuses[r.carrierId] = r.status;
+                if (r.quote) freshQuoteData[r.carrierId] = r.quote;
+                if (r.status === "failed" && r.error)
+                  freshErrors[r.carrierId] = r.error;
+              }
+              setCarrierStatuses(freshStatuses);
+              setQuoteData(freshQuoteData);
+              setErrors(freshErrors);
+              if (
+                fresh.status === "completed" ||
+                fresh.status === "failed"
+              ) {
+                setIsComplete(true);
+              }
+            }
+          } catch {
+            /* swallow — EventSource will auto-reconnect */
+          }
+        })();
+        return;
+      }
 
       const data = JSON.parse(me.data) as StreamEvent;
       if (data.carrierId) {
@@ -177,6 +301,7 @@ export function useQuoteStream(
             [data.carrierId!]: data.error!,
           }));
         }
+        addTimelineEvent(data.carrierId, "failed");
       }
     });
 
@@ -194,5 +319,5 @@ export function useQuoteStream(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quoteRunId, isComplete]);
 
-  return { carrierStatuses, quoteData, isComplete, errors, credits };
+  return { carrierStatuses, quoteData, isComplete, errors, credits, timelineEvents };
 }
