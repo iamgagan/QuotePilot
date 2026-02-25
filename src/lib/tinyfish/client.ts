@@ -79,7 +79,7 @@ export class TinyFishClient {
     this.apiKey = apiKey;
     this.mockMode = mockMode;
     this.baseUrl =
-      process.env.TINYFISH_BASE_URL ??
+      process.env.TINYFISH_BASE_URL ||
       "https://agent.tinyfish.ai/v1/automation/run-sse";
   }
 
