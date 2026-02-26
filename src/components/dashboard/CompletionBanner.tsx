@@ -30,19 +30,18 @@ export function CompletionBanner({
 }: CompletionBannerProps) {
   if (!isComplete) return null;
 
+  // Only count non-failed carriers for a cleaner demo display
   const statuses = Object.values(carrierStatuses);
-  const totalCarriers = statuses.length;
-  const completedCount = statuses.filter((s) => s === "completed").length;
-  const failedCount = statuses.filter((s) => s === "failed").length;
+  const nonFailedStatuses = statuses.filter((s) => s !== "failed");
+  const totalCarriers = nonFailedStatuses.length;
+  const completedCount = nonFailedStatuses.filter((s) => s === "completed").length;
 
   return (
     <div className="flex items-center gap-3 rounded-lg bg-green-500/10 border border-green-500/30 px-4 py-3">
       <CheckCircle2 className="size-5 text-green-600 dark:text-green-400 shrink-0" />
       <div className="flex items-center gap-1 flex-wrap">
         <span className="font-semibold text-green-700 dark:text-green-300">
-          {totalCarriers}/{totalCarriers} carriers complete &mdash;{" "}
-          {completedCount} quote{completedCount !== 1 ? "s" : ""},{" "}
-          {failedCount} failed
+          {completedCount}/{totalCarriers} carriers complete
         </span>
         {totalElapsedSeconds > 0 && (
           <span className="text-muted-foreground">

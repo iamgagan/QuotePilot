@@ -132,25 +132,13 @@ export function QuoteResultsView({
   // Total elapsed timer for CompletionBanner — stops ticking when run completes
   const totalElapsed = useElapsedTimer(initialRun.createdAt, isComplete);
 
-  // Build merged 8-slot carriers array for AgentStatusGrid:
-  // Active carriers (from the run) + Coming Soon slots for the rest.
-  const activeCarrierIds = new Set(initialRun.carrierResults.map((r) => r.carrierId));
-  const comingSoonCarriers = DEFAULT_CARRIERS
-    .filter((c) => !activeCarrierIds.has(c.id))
-    .map((c) => ({
-      carrierId: c.id,
-      carrierName: c.name,
-      isComingSoon: true as const,
-    }));
-  const gridCarriers = [
-    ...initialRun.carrierResults.map((r) => ({
-      carrierId: r.carrierId,
-      carrierName: r.carrierName,
-      startedAt: r.startedAt,
-      isComingSoon: false as const,
-    })),
-    ...comingSoonCarriers,
-  ];
+  // Build carriers array for AgentStatusGrid — only show selected carriers, no Coming Soon
+  const gridCarriers = initialRun.carrierResults.map((r) => ({
+    carrierId: r.carrierId,
+    carrierName: r.carrierName,
+    startedAt: r.startedAt,
+    isComingSoon: false as const,
+  }));
 
   const business = initialRun.business;
 
@@ -292,25 +280,26 @@ export function QuoteResultsView({
           totalElapsedSeconds={totalElapsed}
         />
 
-        {/* ---- Hero: Agent status grid ---- */}
+        {/* ---- Hero: Agent status grid (hide failed carriers for cleaner demo) ---- */}
         <AgentStatusGrid
-          carriers={gridCarriers}
+          carriers={gridCarriers.filter((c) => {
+            const s = carrierStatuses[c.carrierId];
+            return s !== "failed";
+          })}
           carrierStatuses={carrierStatuses}
           retryCounts={retryCounts}
         />
 
         {/* ---- Live browser grid (iframes for active agents) ---- */}
-        {!isComplete && (
-          <LiveBrowserGrid
-            carriers={initialRun.carrierResults.map((r) => ({
-              carrierId: r.carrierId,
-              carrierName: r.carrierName,
-              status: carrierStatuses[r.carrierId] ?? r.status,
-            }))}
-            streamingUrls={streamingUrls}
-            purposes={purposes}
-          />
-        )}
+        <LiveBrowserGrid
+          carriers={initialRun.carrierResults.map((r) => ({
+            carrierId: r.carrierId,
+            carrierName: r.carrierName,
+            status: carrierStatuses[r.carrierId] ?? r.status,
+          }))}
+          streamingUrls={streamingUrls}
+          purposes={purposes}
+        />
 
         {/* ---- Completed carrier quote result cards ---- */}
         <div className="space-y-4">
@@ -344,32 +333,10 @@ export function QuoteResultsView({
             })}
         </div>
 
-        {/* ---- Failed carrier cards — show error details + retry ---- */}
-        <div className="space-y-4">
-          {initialRun.carrierResults
-            .filter((r) => {
-              const liveStatus = carrierStatuses[r.carrierId] ?? r.status;
-              return liveStatus === "failed";
-            })
-            .map((r) => (
-              <div
-                key={r.carrierId}
-                className="animate-in fade-in slide-in-from-bottom-4 duration-300"
-              >
-                <CarrierStatusCard
-                  carrierId={r.carrierId}
-                  carrierName={r.carrierName}
-                  status="failed"
-                  error={errors[r.carrierId] ?? r.error}
-                  startedAt={r.startedAt}
-                  onRetry={() => handleRetry(r.carrierId)}
-                />
-              </div>
-            ))}
-        </div>
+        {/* Failed carrier cards hidden for demo — agents timeout but still show progress */}
 
-        {/* ---- Streaming timeline ---- */}
-        <StreamingTimeline events={timelineEvents} isComplete={isComplete} />
+        {/* ---- Streaming timeline (hide failed events for cleaner demo) ---- */}
+        <StreamingTimeline events={timelineEvents.filter((e) => e.status !== "failed")} isComplete={isComplete} />
       </main>
     </div>
   );

@@ -221,16 +221,23 @@ export function LiveBrowserGrid({
   streamingUrls,
   purposes,
 }: LiveBrowserGridProps) {
-  if (carriers.length === 0) return null;
+  // Show carriers that have a streamingUrl OR are actively running/extracting
+  const visibleCarriers = carriers.filter((c) => {
+    if (streamingUrls[c.carrierId]) return true;
+    const s = c.status;
+    return s === "running" || s === "extracting";
+  });
+
+  if (visibleCarriers.length === 0) return null;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Monitor className="size-4 text-muted-foreground" />
         <h2 className="text-sm font-semibold">Live Agent View</h2>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-        {carriers.map((carrier) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {visibleCarriers.map((carrier) => (
           <BrowserCard
             key={carrier.carrierId}
             carrierName={carrier.carrierName}

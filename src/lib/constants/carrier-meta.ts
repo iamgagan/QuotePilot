@@ -15,60 +15,32 @@ export interface CarrierMeta {
 
 export const CARRIER_META: CarrierMeta[] = [
   {
-    id: "hartford",
-    name: "The Hartford",
-    difficulty: "Medium",
-    estimatedSteps: "5-7",
-    coverageTypes: ["GL", "BOP", "WC"],
-  },
-  {
-    id: "hiscox",
-    name: "Hiscox",
-    difficulty: "Easy",
-    estimatedSteps: "4-6",
-    coverageTypes: ["GL", "PL"],
-  },
-  {
     id: "biberk",
     name: "biBerk",
     difficulty: "Easy",
-    estimatedSteps: "4-5",
+    estimatedSteps: "60-75",
     coverageTypes: ["GL", "BOP", "WC"],
   },
   {
     id: "next-insurance",
     name: "Next Insurance",
     difficulty: "Easy",
-    estimatedSteps: "3-5",
+    estimatedSteps: "70-90",
     coverageTypes: ["GL", "PL", "WC"],
   },
   {
     id: "thimble",
     name: "Thimble",
-    difficulty: "Easy",
-    estimatedSteps: "3-4",
+    difficulty: "Medium",
+    estimatedSteps: "50-70",
     coverageTypes: ["GL"],
   },
   {
     id: "simply-business",
     name: "Simply Business",
     difficulty: "Medium",
-    estimatedSteps: "4-6",
+    estimatedSteps: "60-80",
     coverageTypes: ["GL", "BOP", "PL"],
-  },
-  {
-    id: "progressive",
-    name: "Progressive Commercial",
-    difficulty: "Hard",
-    estimatedSteps: "6-8",
-    coverageTypes: ["GL", "BOP", "WC"],
-  },
-  {
-    id: "coverwallet",
-    name: "CoverWallet",
-    difficulty: "Medium",
-    estimatedSteps: "5-7",
-    coverageTypes: ["GL", "BOP", "PL", "Cyber"],
   },
 ];
 

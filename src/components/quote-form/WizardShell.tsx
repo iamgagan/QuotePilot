@@ -62,17 +62,8 @@ export function WizardShell() {
       yearsInBusiness: 0,
       hasClaimsHistory: false,
       coverageTypes: ["gl"],
-      // All 8 carriers selected by default — user can deselect in Step 4
-      selectedCarriers: [
-        "hartford",
-        "hiscox",
-        "biberk",
-        "next-insurance",
-        "thimble",
-        "simply-business",
-        "progressive",
-        "coverwallet",
-      ],
+      // No carriers pre-selected — user picks in Step 4
+      selectedCarriers: [],
     },
   });
 
