@@ -69,8 +69,10 @@ export async function GET(
         }
       }, 15_000);
 
-      // Track last known carrier statuses to detect changes between polls
+      // Track last known carrier statuses and purposes to detect changes between polls
       const lastKnownStatuses: Record<string, string> = {};
+      const lastKnownPurposes: Record<string, string> = {};
+      const lastKnownStreamingUrls: Record<string, string> = {};
 
       try {
         const quoteRuns = await getCollection<QuoteRun>("quoteRuns");
@@ -85,6 +87,30 @@ export async function GET(
 
           // Diff carrier statuses and push events only on changes
           for (const result of run.carrierResults) {
+            // Push streamingUrl as soon as it appears (once per carrier)
+            if (
+              result.streamingUrl &&
+              result.streamingUrl !== lastKnownStreamingUrls[result.carrierId]
+            ) {
+              lastKnownStreamingUrls[result.carrierId] = result.streamingUrl;
+              enqueue("streaming_url", {
+                carrierId: result.carrierId,
+                streamingUrl: result.streamingUrl,
+              });
+            }
+
+            // Push purpose updates when they change
+            if (
+              result.purpose &&
+              result.purpose !== lastKnownPurposes[result.carrierId]
+            ) {
+              lastKnownPurposes[result.carrierId] = result.purpose;
+              enqueue("progress", {
+                carrierId: result.carrierId,
+                purpose: result.purpose,
+              });
+            }
+
             const prev = lastKnownStatuses[result.carrierId];
             if (result.status === prev) continue;
 

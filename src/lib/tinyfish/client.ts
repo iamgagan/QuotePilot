@@ -45,6 +45,13 @@ export interface TinyFishEvent {
   status?: string;
   resultJson?: Record<string, unknown>;
   error?: string;
+  /** Unique run identifier from TinyFish */
+  runId?: string;
+  /** Live browser view URL (from STREAMING_URL event) */
+  streamingUrl?: string;
+  /** Human-readable description of current step (from PROGRESS events) */
+  purpose?: string;
+  timestamp?: string;
 }
 
 export interface TinyFishResult {
@@ -54,8 +61,9 @@ export interface TinyFishResult {
 
 // ---- Internal Constants ----
 
-/** 5 minutes — per architecture decision in CONTEXT.md */
-const TIMEOUT_MS = 5 * 60 * 1000;
+/** Default 5 minutes — per architecture decision in CONTEXT.md.
+ * Carriers with long forms (e.g. biBerk) can override via request.timeout. */
+const DEFAULT_TIMEOUT_MS = 5 * 60 * 1000;
 
 /**
  * TinyFish Web Agent API client.
@@ -117,8 +125,9 @@ export class TinyFishClient {
     request: TinyFishRequest,
     onEvent?: (event: TinyFishEvent) => void
   ): Promise<TinyFishResult> {
+    const timeoutMs = request.timeout ?? DEFAULT_TIMEOUT_MS;
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const body: Record<string, unknown> = {
@@ -159,7 +168,7 @@ export class TinyFishClient {
       const error = err as Error;
       if (error.name === "AbortError") {
         throw Object.assign(
-          new Error("TinyFish agent timed out after 5 minutes"),
+          new Error(`TinyFish agent timed out after ${Math.round(timeoutMs / 60000)} minutes`),
           { type: "TIMEOUT" }
         );
       }
@@ -189,6 +198,24 @@ export class TinyFishClient {
 
     const fixture = getMockFixture(carrierId);
 
+    // Simulate STREAMING_URL event so dashboard gets a streamingUrl in mock mode
+    const streamingUrlEvent: TinyFishEvent = {
+      type: "STREAMING_URL",
+      runId: `mock-${carrierId}-${Date.now()}`,
+      streamingUrl: `https://mock-stream.tinyfish.local/stream/${carrierId}`,
+      timestamp: new Date().toISOString(),
+    };
+    onEvent?.(streamingUrlEvent);
+
+    // Simulate a PROGRESS event
+    const progressEvent: TinyFishEvent = {
+      type: "PROGRESS",
+      runId: streamingUrlEvent.runId,
+      purpose: `Filling form for ${carrierId}`,
+      timestamp: new Date().toISOString(),
+    };
+    onEvent?.(progressEvent);
+
     const event: TinyFishEvent = {
       type: "COMPLETE",
       status: "COMPLETED",
@@ -199,7 +226,7 @@ export class TinyFishClient {
 
     return {
       resultJson: fixture,
-      rawEvents: [event],
+      rawEvents: [streamingUrlEvent, progressEvent, event],
     };
   }
 }

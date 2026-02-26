@@ -41,6 +41,7 @@ export interface BusinessProfile {
   entityType: EntityType;
   zip: string; // "10001"
   state: string; // "NY" (derived from ZIP)
+  city?: string; // "New York" (optional, used in goal templates)
 
   // Step 2: Business details
   annualRevenue: number; // 500000
@@ -88,6 +89,11 @@ export interface CarrierResult {
   rawResponse?: Record<string, unknown>; // Raw JSON from TinyFish extraction
   error?: string; // Error message when status is "failed"
   retryCount: number;
+
+  /** Live browser view URL from TinyFish STREAMING_URL event */
+  streamingUrl?: string;
+  /** Human-readable step description from TinyFish PROGRESS events */
+  purpose?: string;
 
   startedAt: Date;
   completedAt?: Date;

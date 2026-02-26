@@ -51,42 +51,65 @@ function entityLabel(entityType: string): string {
  */
 export function buildBiberkGoal(business: BusinessProfile): string {
   return `
-Navigate to https://www.biberk.com/get-a-quote/general-liability-protection-coverage
+You are on the biBerk General Liability quote page. Complete every form step as quickly as possible.
 
-Fill in the business information form with these exact values:
-- ZIP Code: ${business.zip}
-- Business Type: Restaurant or Food Service (select the closest matching option)
-- Business Name: ${business.name}
-- Business Entity Type: ${entityLabel(business.entityType)}
-- Annual Revenue: $${business.annualRevenue.toLocaleString()}
-- Number of Employees: ${business.employeeCount}
-- Years in Business: ${business.yearsInBusiness}
-- Any claims in the past 3 years: ${business.hasClaimsHistory ? "Yes" : "No"}
+=== BUSINESS DATA (use these exact values) ===
+Industry: Search "Restaurant" and select "Hospitality: Fast Food Restaurants" (or closest restaurant match)
+Has employees: Yes
+Number of employees: ${business.employeeCount}
+Location: I lease a space from others
+Assets: Select Furniture and Inventory/Stock
+ZIP Code: ${business.zip}
+Coverage: General Liability
+Years in business: ${business.yearsInBusiness} years ago
+Entity type: ${entityLabel(business.entityType)}
+Business name: ${business.name}
+Multiple buildings: No
+Annual revenue: $${business.annualRevenue.toLocaleString()}
 
-Click "Next" or "Continue" on every form step to advance through all pages.
-Do NOT click "Buy", "Purchase", or "Get Policy" — stop at the quote results page.
+=== CONTACT INFO (use these defaults) ===
+First name: Mario
+Last name: Rossi
+Email: mario@mariospizza.com
+Phone: (212) 555-0100
+Address: 123 Main Street
+City: ${business.city ?? "New York"}
 
-If the form asks for any information not listed above, use reasonable defaults for a small NYC restaurant.
-If prompted about Liquor Liability, Hired and Non-Owned Auto, or other add-on coverages, decline them and continue.
-If a CAPTCHA appears, solve it to continue.
+=== ADDITIONAL QUESTIONS (answer quickly) ===
+Number of units in building: 1
+Years of experience: ${business.yearsInBusiness}
+Square footage: 1500
+Seating capacity: 30
+Playgrounds/amusement: No
+Number of liability claims: 0
+Current policy: No
+Prior insurance: Never, no prior insurance
+Hired/Non-owned auto coverage: No
+Add insured/loss payee: No
+Pest control: No
+For ALL other questions not listed: select No, None, or the smallest/simplest option.
 
-Once you reach the quote results page and can see the premium amount:
+=== RULES ===
+- Click "Next" or "Continue" after each page immediately.
+- Decline ALL optional add-on coverages.
+- If a CAPTCHA appears, solve it.
+- Do NOT click "Buy", "Purchase", or "Bind".
+- STOP when you see the premium/quote results page.
+
+Once you see the premium, return this JSON:
 
 Return result in JSON format:
 {
   "carrier": "biberk",
   "monthlyPremium": <number — monthly premium in dollars, REQUIRED>,
   "annualPremium": <number — annual premium in dollars, REQUIRED>,
-  "perOccurrenceLimit": <number or null — per-occurrence limit in dollars>,
-  "aggregateLimit": <number or null — aggregate limit in dollars>,
-  "deductible": <number or null — deductible in dollars>,
-  "includedCoverages": [<list of coverage names as strings, empty array if not visible>],
-  "exclusions": [<list of excluded items as strings, empty array if not listed>],
-  "quoteId": "<quote reference number as string if visible on page, otherwise null>",
-  "validUntil": "<quote expiration date as ISO 8601 string (YYYY-MM-DD) if visible, otherwise null>"
+  "perOccurrenceLimit": <number or null>,
+  "aggregateLimit": <number or null>,
+  "deductible": <number or null>,
+  "includedCoverages": [<list of coverage names>],
+  "exclusions": [],
+  "quoteId": "<quote ID if visible, else null>",
+  "validUntil": null
 }
-
-monthlyPremium and annualPremium are required — extract them even if other fields are not visible on the page.
-All other fields are optional and should be null if not displayed.
 `.trim();
 }

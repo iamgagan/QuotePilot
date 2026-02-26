@@ -24,6 +24,7 @@ import { QuoteResultCard } from "./QuoteResultCard";
 import { AgentStatusGrid } from "./AgentStatusGrid";
 import { CompletionBanner } from "./CompletionBanner";
 import { StreamingTimeline } from "./StreamingTimeline";
+import { LiveBrowserGrid } from "./LiveBrowserGrid";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -125,7 +126,7 @@ export function QuoteResultsView({
     if (r.carrierName) carrierNameMap[r.carrierId] = r.carrierName;
   }
 
-  const { carrierStatuses, quoteData, isComplete, errors, credits, timelineEvents, retryCounts } =
+  const { carrierStatuses, quoteData, isComplete, errors, credits, timelineEvents, retryCounts, streamingUrls, purposes } =
     useQuoteStream(quoteRunId, initialRunClientData, initialRun.createdAt, carrierNameMap);
 
   // Total elapsed timer for CompletionBanner — stops ticking when run completes
@@ -297,6 +298,19 @@ export function QuoteResultsView({
           carrierStatuses={carrierStatuses}
           retryCounts={retryCounts}
         />
+
+        {/* ---- Live browser grid (iframes for active agents) ---- */}
+        {!isComplete && (
+          <LiveBrowserGrid
+            carriers={initialRun.carrierResults.map((r) => ({
+              carrierId: r.carrierId,
+              carrierName: r.carrierName,
+              status: carrierStatuses[r.carrierId] ?? r.status,
+            }))}
+            streamingUrls={streamingUrls}
+            purposes={purposes}
+          />
+        )}
 
         {/* ---- Completed carrier quote result cards ---- */}
         <div className="space-y-4">

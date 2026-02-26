@@ -33,6 +33,30 @@ const GOAL_BUILDERS: Record<string, GoalBuilder> = {
 };
 
 /**
+ * Direct start URLs for TinyFish agent — the specific page where the browser opens.
+ * Using the direct quote page URL saves 10-30s of homepage navigation time.
+ * Falls back to carrier registry portalUrl if not specified here.
+ */
+const CARRIER_START_URLS: Record<string, string> = {
+  hartford: "https://www.thehartford.com/business-insurance",
+  hiscox: "https://www.hiscox.com/small-business-insurance",
+  biberk:
+    "https://www.biberk.com/get-a-quote/general-liability-protection-coverage",
+  "next-insurance":
+    "https://www.nextinsurance.com/general-liability-insurance/",
+  thimble: "https://www.thimble.com/general-liability-insurance/",
+  "simply-business": "https://www.simplybusiness.com/get-a-quote",
+};
+
+/**
+ * Returns the direct start URL for a carrier's quote page, or null if not mapped.
+ * Used by the orchestration route to set the TinyFish `url` param for faster navigation.
+ */
+export function getStartUrl(carrierId: string): string | null {
+  return CARRIER_START_URLS[carrierId] ?? null;
+}
+
+/**
  * Dispatches to the correct carrier goal builder by carrierId.
  *
  * @throws {Error} if carrierId is not in the registry

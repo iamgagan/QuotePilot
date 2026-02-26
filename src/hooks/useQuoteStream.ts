@@ -82,6 +82,10 @@ export interface UseQuoteStreamResult {
   timelineEvents: TimelineEvent[];
   /** Current retry attempt number for each carrier (present only while retrying) */
   retryCounts: Record<string, number>;
+  /** Live browser streaming URLs keyed by carrierId (from TinyFish streaming_url events) */
+  streamingUrls: Record<string, string>;
+  /** Latest agent purpose/action text keyed by carrierId (from progress events) */
+  purposes: Record<string, string>;
 }
 
 // ---- Helper: build initial state from server-fetched QuoteRun ----
@@ -175,6 +179,8 @@ export function useQuoteStream(
     initial.timelineEvents
   );
   const [retryCounts, setRetryCounts] = useState<Record<string, number>>({});
+  const [streamingUrls, setStreamingUrls] = useState<Record<string, string>>({});
+  const [purposes, setPurposes] = useState<Record<string, string>>({});
 
   const esRef = useRef<EventSource | null>(null);
 
@@ -315,6 +321,30 @@ export function useQuoteStream(
       }
     });
 
+    // --- Named event: streaming_url ---
+    // TinyFish agent started; live browser view URL available for iframe embedding
+    es.addEventListener("streaming_url", (e: MessageEvent) => {
+      const data = JSON.parse(e.data) as { carrierId?: string; streamingUrl?: string };
+      if (data.carrierId && data.streamingUrl) {
+        setStreamingUrls((prev) => ({
+          ...prev,
+          [data.carrierId!]: data.streamingUrl!,
+        }));
+      }
+    });
+
+    // --- Named event: progress ---
+    // Agent progress update — describes what the agent is currently doing
+    es.addEventListener("progress", (e: MessageEvent) => {
+      const data = JSON.parse(e.data) as { carrierId?: string; purpose?: string };
+      if (data.carrierId && data.purpose) {
+        setPurposes((prev) => ({
+          ...prev,
+          [data.carrierId!]: data.purpose!,
+        }));
+      }
+    });
+
     // --- Named event: complete ---
     // All carriers reached terminal state; close the connection
     es.addEventListener("complete", () => {
@@ -329,5 +359,5 @@ export function useQuoteStream(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quoteRunId, isComplete]);
 
-  return { carrierStatuses, quoteData, isComplete, errors, credits, timelineEvents, retryCounts };
+  return { carrierStatuses, quoteData, isComplete, errors, credits, timelineEvents, retryCounts, streamingUrls, purposes };
 }

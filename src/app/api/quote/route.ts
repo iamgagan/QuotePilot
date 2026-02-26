@@ -24,7 +24,7 @@ import { after, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCollection } from "@/lib/db/mongodb";
 import { TinyFishClient } from "@/lib/tinyfish/client";
-import { buildGoal } from "@/lib/tinyfish/goals";
+import { buildGoal, getStartUrl } from "@/lib/tinyfish/goals";
 import { normalize } from "@/lib/carriers/normalizers";
 import { getCarrierById } from "@/lib/carriers/registry";
 import { withRetry } from "@/lib/retry";
@@ -72,12 +72,65 @@ async function runCarrierWithRetry(
         // Build the natural-language goal for this carrier
         const goal = buildGoal(carrierId, business);
 
+        // Use direct quote page URL if available (saves 10-30s of navigation)
+        const startUrl =
+          getStartUrl(carrierId) ?? carrier?.portalUrl ?? "";
+
+        // biBerk/Thimble/Next Insurance have long forms (70+ fields) — need 11 min vs default 5 min
+        const carrierTimeout =
+          carrierId === "biberk" || carrierId === "thimble" || carrierId === "next-insurance"
+            ? 11 * 60 * 1000 : undefined;
+
+        // Track whether we've already saved the streamingUrl (only need once)
+        let streamingUrlSaved = false;
+        // Debounce purpose writes — avoid write storms from rapid PROGRESS events
+        let lastPurposeWriteTime = 0;
+        const PURPOSE_WRITE_INTERVAL_MS = 3000; // At most one purpose write per 3s
+
         // Run the TinyFish agent (SSE streaming, real or mock)
-        const result = await client.runSSE({
-          url: carrier?.portalUrl ?? "",
-          goal,
-          carrierId,
-        });
+        const result = await client.runSSE(
+          {
+            url: startUrl,
+            goal,
+            carrierId,
+            browser_profile: "stealth",
+            timeout: carrierTimeout,
+          },
+          (event) => {
+            // Capture streamingUrl from STREAMING_URL event (write once)
+            if (event.streamingUrl && !streamingUrlSaved) {
+              streamingUrlSaved = true;
+              freshQuoteRuns.updateOne(
+                { _id: quoteRunId },
+                {
+                  $set: {
+                    "carrierResults.$[elem].streamingUrl": event.streamingUrl,
+                    updatedAt: new Date(),
+                  },
+                },
+                { arrayFilters: [{ "elem.carrierId": carrierId }] }
+              );
+            }
+
+            // Capture purpose from PROGRESS events (debounced to avoid write storms)
+            if (event.purpose) {
+              const now = Date.now();
+              if (now - lastPurposeWriteTime >= PURPOSE_WRITE_INTERVAL_MS) {
+                lastPurposeWriteTime = now;
+                freshQuoteRuns.updateOne(
+                  { _id: quoteRunId },
+                  {
+                    $set: {
+                      "carrierResults.$[elem].purpose": event.purpose,
+                      updatedAt: new Date(),
+                    },
+                  },
+                  { arrayFilters: [{ "elem.carrierId": carrierId }] }
+                );
+              }
+            }
+          }
+        );
 
         // Brief delay so "extracting" state is visible in the UI
         await new Promise<void>((r) => setTimeout(r, 1000));
